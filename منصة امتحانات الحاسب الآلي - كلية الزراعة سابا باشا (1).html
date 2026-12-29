@@ -1,0 +1,1231 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>منصة امتحانات الحاسب الآلي | كلية الزراعة - سابا باشا</title>
+    <!-- استيراد خط Cairo و Tajawal من Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&family=Tajawal:wght@400;500;700&display=swap" rel="stylesheet">
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        cairo: ['Cairo', 'sans-serif'],
+                        tajawal: ['Tajawal', 'sans-serif'],
+                    },
+                    colors: {
+                        cream: {
+                            50: '#FDFBF7',
+                            100: '#FAF7F2',
+                            200: '#F3ECE1',
+                            300: '#E6DAC8',
+                        },
+                        terracotta: {
+                            400: '#C87D5E',
+                            500: '#B86B4B',
+                            600: '#9E5638',
+                            700: '#82442B',
+                        },
+                        sage: {
+                            100: '#EBF3EE',
+                            500: '#4E7A5B',
+                            600: '#3D6348',
+                        },
+                        coral: {
+                            100: '#FBECEB',
+                            500: '#C85A53',
+                            600: '#AD4640',
+                        },
+                        charcoal: {
+                            700: '#4A443F',
+                            800: '#38332F',
+                            900: '#2D2926',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            font-family: 'Cairo', sans-serif;
+            background-color: #FAF7F2;
+            color: #2D2926;
+        }
+        /* تخصيص شريط التمرير بألوان دافئة */
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #F3ECE1;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #C87D5E;
+            border-radius: 6px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #9E5638;
+        }
+        /* تأثيرات حركية ناعمة */
+        .fade-in {
+            animation: fadeIn 0.35s ease-out forwards;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(8px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .office-ribbon {
+            direction: ltr;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        @media print {
+            body * {
+                visibility: hidden;
+            }
+            #certificate-modal, #certificate-modal * {
+                visibility: visible;
+            }
+            #certificate-modal {
+                position: absolute;
+                left: 0;
+                top: 0;
+                width: 100%;
+                background: white !important;
+            }
+            .no-print {
+                display: none !important;
+            }
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col selection:bg-terracotta-500 selection:text-white">
+
+    <!-- الشريط العلوي (Navbar) -->
+    <header class="bg-white/90 backdrop-blur-md border-b border-cream-300 sticky top-0 z-40 shadow-sm">
+        <div class="max-w-6xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+            <div class="flex items-center gap-3 cursor-pointer" onclick="goHome()">
+                <div class="w-11 h-11 rounded-2xl bg-terracotta-500 text-white flex items-center justify-center shadow-md">
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"/>
+                    </svg>
+                </div>
+                <div>
+                    <h1 class="text-lg sm:text-xl font-extrabold text-charcoal-900 leading-tight">منصة الحاسب الآلي التفاعلية</h1>
+                    <p class="text-xs text-charcoal-700">كلية الزراعة - سابا باشا | جامعة الإسكندرية</p>
+                </div>
+            </div>
+
+            <div class="flex items-center gap-2 sm:gap-3">
+                <div id="student-badge" class="hidden sm:flex items-center gap-2 bg-cream-200 px-3.5 py-1.5 rounded-xl border border-cream-300 text-sm font-semibold text-charcoal-800">
+                    <span class="w-2.5 h-2.5 rounded-full bg-sage-500"></span>
+                    <span>الطالب: <span id="nav-student-name" class="text-terracotta-700 font-bold"></span></span>
+                    <button onclick="openNameModal()" title="تعديل الاسم" class="text-xs text-charcoal-700 hover:text-terracotta-600 underline mr-1">تعديل</button>
+                </div>
+                <button id="home-btn" onclick="goHome()" class="hidden px-4 py-2 rounded-xl bg-cream-200 hover:bg-cream-300 text-charcoal-900 font-bold text-sm transition flex items-center gap-1.5">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"/></svg>
+                    <span>الرئيسية</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- المحتوى الرئيسي -->
+    <main class="flex-1 max-w-6xl w-full mx-auto px-4 py-6 sm:py-8">
+
+        <!-- 1. لوحة اختيار الامتحانات (Dashboard) -->
+        <section id="dashboard-view" class="fade-in space-y-8">
+            <!-- بطاقة الترحيب -->
+            <div class="bg-white rounded-3xl p-6 sm:p-8 border border-cream-300 shadow-sm flex flex-col md:flex-row items-center justify-between gap-6">
+                <div class="space-y-3 text-center md:text-right">
+                    <span class="inline-block px-3.5 py-1 rounded-full bg-cream-200 text-terracotta-700 text-xs font-bold">قسم الأراضي والكيمياء الزراعية • المستوى الأول</span>
+                    <h2 class="text-2xl sm:text-3xl font-extrabold text-charcoal-900">أهلاً بك يا <span id="welcome-student-name" class="text-terracotta-600">بطل</span> في منصة المراجعة الذكية</h2>
+                    <p class="text-charcoal-700 text-sm sm:text-base max-w-2xl leading-relaxed">
+                        تم تجميع ومراجعة جميع امتحانات الأعوام السابقة لمقرر <strong>حاسب آلي ونظم معلومات (م.ك. 11)</strong> مع إعادة رسم شرائط أدوات الأوفيس بدقة عالية، وتوفير تصحيح فوري مزود بالدليل والشرح المبسط لكل سؤال.
+                    </p>
+                </div>
+                <div class="bg-cream-100 rounded-2xl p-4 sm:p-5 border border-cream-300 min-w-[230px] text-center space-y-2">
+                    <div class="text-xs font-bold text-charcoal-700">إجمالي الأسئلة المعتمدة</div>
+                    <div id="total-bank-count" class="text-3xl font-extrabold text-terracotta-600">0</div>
+                    <div class="text-xs text-sage-600 font-semibold">✓ حفظ تلقائي لتقدمك</div>
+                </div>
+            </div>
+
+            <!-- شبكة الامتحانات الثلاثة -->
+            <div>
+                <div class="flex items-center justify-between mb-4">
+                    <h3 class="text-xl font-extrabold text-charcoal-900 flex items-center gap-2">
+                        <span class="w-2 h-7 bg-terracotta-500 rounded-full inline-block"></span>
+                        اختر الامتحان للبدء أو استكمال المراجعة:
+                    </h3>
+                </div>
+                <div id="exams-grid" class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                    <!-- يتم توليد بطاقات الامتحانات ديناميكياً عبر JS -->
+                </div>
+            </div>
+        </section>
+
+        <!-- 2. واجهة الاختبار التفاعلي (Quiz View) -->
+        <section id="quiz-view" class="hidden fade-in space-y-6">
+            <!-- شريط معلومات الامتحان والتقدم -->
+            <div class="bg-white rounded-3xl p-4 sm:p-6 border border-cream-300 shadow-sm space-y-4">
+                <div class="flex flex-wrap items-center justify-between gap-4">
+                    <div>
+                        <span id="quiz-exam-year" class="text-xs font-bold px-3 py-1 rounded-full bg-cream-200 text-terracotta-700"></span>
+                        <h2 id="quiz-exam-title" class="text-lg sm:text-xl font-extrabold text-charcoal-900 mt-1"></h2>
+                    </div>
+                    <div class="flex flex-wrap items-center gap-2">
+                        <!-- زر تصفية الأسئلة -->
+                        <select id="question-filter" onchange="applyFilter()" class="bg-cream-100 border border-cream-300 text-charcoal-900 text-xs sm:text-sm font-bold rounded-xl px-3 py-2 focus:outline-none focus:border-terracotta-500">
+                            <option value="all">جميع الأسئلة</option>
+                            <option value="unanswered">الأسئلة غير المحلولة</option>
+                            <option value="wrong">الأخطاء فقط للمراجعة</option>
+                        </select>
+                        <button onclick="showCertificate()" class="px-4 py-2 rounded-xl bg-sage-500 hover:bg-sage-600 text-white font-bold text-xs sm:text-sm transition shadow-sm">
+                            عرض النتيجة والشهادة
+                        </button>
+                    </div>
+                </div>
+
+                <!-- شريط التقدم والإحصائيات الحية -->
+                <div class="space-y-2">
+                    <div class="flex justify-between text-xs sm:text-sm font-bold">
+                        <span class="text-charcoal-700">التقدم: <span id="progress-text" class="text-charcoal-900">0 / 0</span></span>
+                        <div class="flex gap-3">
+                            <span class="text-sage-600">صحيح: <span id="live-correct">0</span></span>
+                            <span class="text-coral-600">خطأ: <span id="live-wrong">0</span></span>
+                        </div>
+                    </div>
+                    <div class="w-full h-3 bg-cream-200 rounded-full overflow-hidden">
+                        <div id="progress-bar" class="h-full bg-terracotta-500 transition-all duration-300 rounded-full" style="width: 0%"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- التخطيط الرئيسي: بطاقة السؤال + خريطة الأسئلة -->
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+                
+                <!-- بطاقة السؤال الحالية (8 أعمدة) -->
+                <div class="lg:col-span-8 bg-white rounded-3xl p-5 sm:p-8 border border-cream-300 shadow-sm space-y-6">
+                    <!-- رأس السؤال -->
+                    <div class="flex items-center justify-between border-b border-cream-200 pb-4">
+                        <div class="flex items-center gap-2.5">
+                            <span id="q-number-badge" class="px-3.5 py-1.5 rounded-xl bg-terracotta-500 text-white font-extrabold text-sm">سؤال 1</span>
+                            <span id="q-section-badge" class="text-xs font-bold px-3 py-1.5 rounded-xl bg-cream-200 text-charcoal-800"></span>
+                        </div>
+                        <span id="q-status-tag" class="text-xs font-bold px-3 py-1 rounded-full hidden"></span>
+                    </div>
+
+                    <!-- حاوية الشكل التوضيحي للأوفيس (تظهر فقط للأسئلة المعتمدة على الصور) -->
+                    <div id="diagram-container" class="hidden bg-cream-50 border-2 border-cream-300 rounded-2xl p-3 sm:p-4 overflow-x-auto">
+                        <!-- يتم حقن محاكاة شريط الأوفيس هنا -->
+                    </div>
+
+                    <!-- نص السؤال -->
+                    <div>
+                        <h3 id="q-text" class="text-lg sm:text-xl font-bold text-charcoal-900 leading-relaxed"></h3>
+                        <div id="q-formula-box" class="hidden mt-3 p-3 bg-cream-100 border border-cream-300 rounded-xl font-mono text-left text-sm sm:text-base text-charcoal-900" dir="ltr"></div>
+                    </div>
+
+                    <!-- الخيارات -->
+                    <div id="options-container" class="space-y-3">
+                        <!-- يتم توليد أزرار الخيارات هنا -->
+                    </div>
+
+                    <!-- صندوق التصحيح الفوري والدليل والشرح المبسط -->
+                    <div id="explanation-box" class="hidden fade-in rounded-2xl p-5 border-2 space-y-2">
+                        <div class="flex items-center gap-2 font-extrabold text-base" id="explanation-header"></div>
+                        <div class="text-sm sm:text-base leading-relaxed text-charcoal-800">
+                            <span class="font-bold underline decoration-terracotta-400">الدليل والشرح المبسط:</span>
+                            <p id="explanation-text" class="mt-1"></p>
+                        </div>
+                    </div>
+
+                    <!-- أزرار التنقل بين الأسئلة -->
+                    <div class="flex items-center justify-between pt-4 border-t border-cream-200">
+                        <button id="prev-btn" onclick="prevQuestion()" class="px-5 py-2.5 rounded-xl bg-cream-200 hover:bg-cream-300 disabled:opacity-40 text-charcoal-900 font-bold text-sm transition flex items-center gap-2">
+                            <span>→</span>
+                            <span>السابق</span>
+                        </button>
+                        <button id="next-btn" onclick="nextQuestion()" class="px-6 py-2.5 rounded-xl bg-terracotta-500 hover:bg-terracotta-600 text-white font-bold text-sm transition flex items-center gap-2 shadow-sm">
+                            <span>التالي</span>
+                            <span>←</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- خريطة الأسئلة السريعة (4 أعمدة) -->
+                <div class="lg:col-span-4 bg-white rounded-3xl p-5 border border-cream-300 shadow-sm space-y-4">
+                    <div class="flex items-center justify-between">
+                        <h4 class="font-extrabold text-charcoal-900 text-base">خريطة أسئلة الامتحان</h4>
+                        <span class="text-xs text-charcoal-700">اضغط للانتقال</span>
+                    </div>
+                    <!-- مفتاح الألوان -->
+                    <div class="flex flex-wrap gap-3 text-xs font-semibold text-charcoal-700 bg-cream-100 p-2.5 rounded-xl">
+                        <span class="flex items-center gap-1"><i class="w-3 h-3 rounded-sm bg-sage-500 inline-block"></i> صحيح</span>
+                        <span class="flex items-center gap-1"><i class="w-3 h-3 rounded-sm bg-coral-500 inline-block"></i> خطأ</span>
+                        <span class="flex items-center gap-1"><i class="w-3 h-3 rounded-sm bg-cream-300 inline-block"></i> لم يُحل</span>
+                    </div>
+                    <!-- شبكة الأرقام -->
+                    <div id="question-navigator" class="grid grid-cols-6 sm:grid-cols-8 lg:grid-cols-6 gap-2 max-h-[380px] overflow-y-auto p-1">
+                        <!-- أرقام الأسئلة -->
+                    </div>
+                </div>
+
+            </div>
+        </section>
+
+    </main>
+
+    <!-- نافذة إدخال اسم الطالب (Welcome Modal) -->
+    <div id="name-modal" class="fixed inset-0 bg-charcoal-900/60 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
+        <div class="bg-white rounded-3xl max-w-md w-full p-6 sm:p-8 border border-cream-300 shadow-2xl space-y-5 fade-in">
+            <div class="w-14 h-14 rounded-2xl bg-cream-200 text-terracotta-600 flex items-center justify-center mx-auto">
+                <svg class="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/></svg>
+            </div>
+            <div class="text-center space-y-2">
+                <h3 class="text-2xl font-extrabold text-charcoal-900">مرحباً بك في المنصة</h3>
+                <p class="text-sm text-charcoal-700">أدخل اسمك الكامل لحفظ تقدمك وإصدار شهادة إتمام الاختبار باسمك</p>
+            </div>
+            <div class="space-y-4">
+                <input type="text" id="student-name-input" placeholder="مثال: أحمد محمد محمود" class="w-full px-4 py-3 rounded-xl bg-cream-100 border-2 border-cream-300 focus:border-terracotta-500 focus:outline-none text-charcoal-900 font-bold text-center">
+                <button onclick="saveStudentName()" class="w-full py-3.5 rounded-xl bg-terracotta-500 hover:bg-terracotta-600 text-white font-extrabold text-base transition shadow-md">
+                    دخول إلى المنصة
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- نافذة الشهادة والنتيجة النهائية (Certificate Modal) -->
+    <div id="certificate-modal" class="fixed inset-0 bg-charcoal-900/70 backdrop-blur-sm z-50 hidden items-center justify-center p-4 overflow-y-auto">
+        <div class="bg-cream-50 rounded-3xl max-w-2xl w-full p-6 sm:p-10 border-4 border-terracotta-500 shadow-2xl space-y-6 fade-in relative my-8">
+            <div class="text-center space-y-2 border-b-2 border-cream-300 pb-5">
+                <p class="text-xs sm:text-sm font-bold text-terracotta-700">جامعة الإسكندرية • كلية الزراعة - سابا باشا</p>
+                <h2 class="text-2xl sm:text-3xl font-extrabold text-charcoal-900">شهادة إتمام وتقييم أداء</h2>
+                <p class="text-xs text-charcoal-700">مقرر: حاسب آلي ونظم معلومات (م.ك. 11)</p>
+            </div>
+
+            <div class="text-center space-y-3 py-2">
+                <p class="text-sm text-charcoal-700">تشهد المنصة التعليمية بأن الطالب / الطالبة:</p>
+                <div id="cert-student-name" class="text-2xl sm:text-3xl font-extrabold text-terracotta-600"></div>
+                <p class="text-sm text-charcoal-700">قد أتم التدريب التفاعلي على نموذج:</p>
+                <div id="cert-exam-title" class="text-lg font-bold text-charcoal-900 bg-cream-200 inline-block px-4 py-1.5 rounded-xl"></div>
+            </div>
+
+            <!-- إحصائيات النتيجة -->
+            <div class="grid grid-cols-3 gap-3 sm:gap-4 text-center">
+                <div class="bg-white p-4 rounded-2xl border border-cream-300">
+                    <div class="text-xs text-charcoal-700 font-bold">الدرجة المحققة</div>
+                    <div id="cert-score" class="text-xl sm:text-2xl font-extrabold text-charcoal-900 mt-1">0 / 0</div>
+                </div>
+                <div class="bg-white p-4 rounded-2xl border border-cream-300">
+                    <div class="text-xs text-charcoal-700 font-bold">النسبة المئوية</div>
+                    <div id="cert-percent" class="text-xl sm:text-2xl font-extrabold text-sage-600 mt-1">0%</div>
+                </div>
+                <div class="bg-white p-4 rounded-2xl border border-cream-300">
+                    <div class="text-xs text-charcoal-700 font-bold">التقدير العام</div>
+                    <div id="cert-grade" class="text-xl sm:text-2xl font-extrabold text-terracotta-600 mt-1">-</div>
+                </div>
+            </div>
+
+            <div class="flex flex-wrap items-center justify-center gap-3 pt-4 no-print">
+                <button onclick="window.print()" class="px-5 py-2.5 rounded-xl bg-terracotta-500 hover:bg-terracotta-600 text-white font-bold text-sm transition shadow">
+                    طباعة / حفظ كـ PDF
+                </button>
+                <button onclick="reviewWrongFromCert()" class="px-5 py-2.5 rounded-xl bg-coral-500 hover:bg-coral-600 text-white font-bold text-sm transition shadow">
+                    مراجعة الأخطاء فقط
+                </button>
+                <button onclick="closeCertificate()" class="px-5 py-2.5 rounded-xl bg-cream-200 hover:bg-cream-300 text-charcoal-900 font-bold text-sm transition">
+                    إغلاق
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- التذييل -->
+    <footer class="bg-white border-t border-cream-300 py-4 text-center text-xs text-charcoal-700 mt-auto">
+        تم التصميم والتطوير بعناية لطلاب كلية الزراعة - سابا باشا (جامعة الإسكندرية) • جميع الإجابات مراجعة ومعتمدة
+    </footer>
+
+    <!-- كود JavaScript المتكامل (البيانات + المحاكاة البصرية + المنطق التفاعلي) -->
+    <script>
+        /* =========================================================================
+           1. المحاكاة البصرية لواجهات برامج الأوفيس (SVG / HTML Clean Diagrams)
+           ========================================================================= */
+        const DIAGRAMS = {
+            word_insert: `
+                <div class="office-ribbon min-w-[780px] bg-white border border-gray-300 rounded-xl p-3 shadow-inner text-xs select-none">
+                    <div class="flex items-center gap-4 border-b border-gray-200 pb-1.5 mb-2 text-gray-600 font-semibold">
+                        <span class="px-2 py-0.5 bg-blue-700 text-white rounded">File</span>
+                        <span>Home</span>
+                        <span class="px-2 py-0.5 bg-blue-50 text-blue-700 border-b-2 border-blue-700 font-bold">Insert</span>
+                        <span>Page Layout</span>
+                        <span>References</span>
+                        <span>Mailings</span>
+                        <span>Review</span>
+                        <span>View</span>
+                    </div>
+                    <div class="grid grid-cols-12 gap-1 text-center items-end">
+                        <!-- Pages -->
+                        <div class="col-span-2 border-r border-gray-200 pr-1 grid grid-cols-3 gap-0.5">
+                            <div class="flex flex-col items-center"><div class="p-1.5 bg-blue-50 rounded border border-blue-200">📄</div><span class="text-[10px]">Cover Page</span><span class="mt-1 px-1.5 py-0.5 bg-terracotta-500 text-white font-bold rounded-full">1</span></div>
+                            <div class="flex flex-col items-center"><div class="p-1.5 bg-gray-50 rounded border">📃</div><span class="text-[10px]">Blank Page</span><span class="mt-1 px-1.5 py-0.5 bg-terracotta-500 text-white font-bold rounded-full">2</span></div>
+                            <div class="flex flex-col items-center"><div class="p-1.5 bg-gray-50 rounded border">📑</div><span class="text-[10px]">Page Break</span><span class="mt-1 px-1.5 py-0.5 bg-terracotta-500 text-white font-bold rounded-full">3</span></div>
+                        </div>
+                        <!-- Table -->
+                        <div class="col-span-1 border-r border-gray-200 flex flex-col items-center">
+                            <div class="p-1.5 bg-amber-50 rounded border border-amber-200">田</div><span class="text-[10px]">Table</span><span class="mt-1 px-1.5 py-0.5 bg-terracotta-500 text-white font-bold rounded-full">4</span>
+                        </div>
+                        <!-- Illustrations -->
+                        <div class="col-span-4 border-r border-gray-200 pr-1 grid grid-cols-6 gap-0.5">
+                            <div class="flex flex-col items-center"><div class="p-1 bg-green-50 rounded border">🖼️</div><span class="text-[9px]">Picture</span><span class="mt-1 px-1 bg-terracotta-500 text-white font-bold rounded-full">5</span></div>
+                            <div class="flex flex-col items-center"><div class="p-1 bg-gray-50 rounded border">🎨</div><span class="text-[9px]">Clip Art</span><span class="mt-1 px-1 bg-terracotta-500 text-white font-bold rounded-full">6</span></div>
+                            <div class="flex flex-col items-center"><div class="p-1 bg-purple-50 rounded border">🔷</div><span class="text-[9px]">Shapes</span><span class="mt-1 px-1 bg-terracotta-500 text-white font-bold rounded-full">7</span></div>
+                            <div class="flex flex-col items-center"><div class="p-1 bg-orange-50 rounded border">🔀</div><span class="text-[9px]">SmartArt</span><span class="mt-1 px-1 bg-terracotta-500 text-white font-bold rounded-full">8</span></div>
+                            <div class="flex flex-col items-center"><div class="p-1 bg-blue-50 rounded border">📊</div><span class="text-[9px]">Chart</span><span class="mt-1 px-1 bg-terracotta-500 text-white font-bold rounded-full">9</span></div>
+                            <div class="flex flex-col items-center"><div class="p-1 bg-gray-50 rounded border">📷</div><span class="text-[9px]">Screen</span><span class="mt-1 px-1 bg-terracotta-500 text-white font-bold rounded-full">10</span></div>
+                        </div>
+                        <!-- Links -->
+                        <div class="col-span-1 border-r border-gray-200 flex flex-col items-center">
+                            <div class="p-1.5 bg-sky-50 rounded border border-sky-200">🌐</div><span class="text-[10px]">Hyperlink</span><span class="mt-1 px-1.5 py-0.5 bg-terracotta-500 text-white font-bold rounded-full">11</span>
+                        </div>
+                        <!-- Header & Footer -->
+                        <div class="col-span-2 border-r border-gray-200 pr-1 grid grid-cols-3 gap-0.5">
+                            <div class="flex flex-col items-center"><div class="p-1 bg-gray-50 rounded border">🔝</div><span class="text-[9px]">Header</span><span class="mt-1 px-1 bg-terracotta-500 text-white font-bold rounded-full">12</span></div>
+                            <div class="flex flex-col items-center"><div class="p-1 bg-gray-50 rounded border">🔚</div><span class="text-[9px]">Footer</span><span class="mt-1 px-1 bg-terracotta-500 text-white font-bold rounded-full">13</span></div>
+                            <div class="flex flex-col items-center"><div class="p-1 bg-gray-50 rounded border">#️⃣</div><span class="text-[9px]">Page No</span><span class="mt-1 px-1 bg-terracotta-500 text-white font-bold rounded-full">14</span></div>
+                        </div>
+                        <!-- Text & Symbols -->
+                        <div class="col-span-2 grid grid-cols-5 gap-0.5">
+                            <div class="flex flex-col items-center"><div class="p-1 bg-gray-50 rounded border">🅰️</div><span class="text-[9px]">TextBox</span><span class="mt-1 px-1 bg-terracotta-500 text-white font-bold rounded-full">15</span></div>
+                            <div class="flex flex-col items-center"><div class="p-1 bg-indigo-50 rounded border">✨</div><span class="text-[9px]">WordArt</span><span class="mt-1 px-1 bg-terracotta-500 text-white font-bold rounded-full">16</span></div>
+                            <div class="flex flex-col items-center"><div class="p-1 bg-yellow-50 rounded border">📅</div><span class="text-[9px]">Date</span><span class="mt-1 px-1 bg-terracotta-500 text-white font-bold rounded-full">17</span></div>
+                            <div class="flex flex-col items-center"><div class="p-1 bg-red-50 rounded border font-serif font-bold">π</div><span class="text-[9px]">Equation</span><span class="mt-1 px-1 bg-terracotta-500 text-white font-bold rounded-full">18</span></div>
+                            <div class="flex flex-col items-center"><div class="p-1 bg-teal-50 rounded border font-serif font-bold">Ω</div><span class="text-[9px]">Symbol</span><span class="mt-1 px-1 bg-terracotta-500 text-white font-bold rounded-full">19</span></div>
+                        </div>
+                    </div>
+                </div>
+            `,
+            word_layout: `
+                <div class="office-ribbon min-w-[650px] bg-white border border-gray-300 rounded-xl p-3 shadow-inner text-xs select-none">
+                    <div class="flex items-center gap-4 border-b border-gray-200 pb-1.5 mb-2 text-gray-600 font-semibold">
+                        <span>File</span><span>Home</span><span>Insert</span>
+                        <span class="px-2 py-0.5 bg-blue-50 text-blue-700 border-b-2 border-blue-700 font-bold">Page Layout</span>
+                        <span>References</span><span>Review</span>
+                    </div>
+                    <div class="grid grid-cols-9 gap-2 text-center items-end">
+                        <div class="flex flex-col items-center border-r pr-1"><div class="p-1.5 bg-purple-50 rounded border">🎨</div><span class="text-[10px]">Themes</span><span class="mt-1 px-1.5 py-0.5 bg-terracotta-500 text-white font-bold rounded-full">1</span></div>
+                        <div class="flex flex-col items-center"><div class="p-1.5 bg-blue-50 rounded border">📏</div><span class="text-[10px]">Margins</span><span class="mt-1 px-1.5 py-0.5 bg-terracotta-500 text-white font-bold rounded-full">2</span></div>
+                        <div class="flex flex-col items-center"><div class="p-1.5 bg-gray-50 rounded border">🔄</div><span class="text-[10px]">Orientation</span><span class="mt-1 px-1.5 py-0.5 bg-terracotta-500 text-white font-bold rounded-full">3</span></div>
+                        <div class="flex flex-col items-center"><div class="p-1.5 bg-gray-50 rounded border">📐</div><span class="text-[10px]">Size</span><span class="mt-1 px-1.5 py-0.5 bg-terracotta-500 text-white font-bold rounded-full">4</span></div>
+                        <div class="flex flex-col items-center border-r pr-1"><div class="p-1.5 bg-gray-50 rounded border">📰</div><span class="text-[10px]">Columns</span><span class="mt-1 px-1.5 py-0.5 bg-terracotta-500 text-white font-bold rounded-full">5</span></div>
+                        <div class="flex flex-col items-center"><div class="p-1.5 bg-cyan-50 rounded border">💧</div><span class="text-[10px]">Watermark</span><span class="mt-1 px-1.5 py-0.5 bg-terracotta-500 text-white font-bold rounded-full">6</span></div>
+                        <div class="flex flex-col items-center"><div class="p-1.5 bg-amber-50 rounded border">🪣</div><span class="text-[10px]">Page Color</span><span class="mt-1 px-1.5 py-0.5 bg-terracotta-500 text-white font-bold rounded-full">7</span></div>
+                        <div class="flex flex-col items-center border-r pr-1"><div class="p-1.5 bg-gray-50 rounded border">🖼️</div><span class="text-[10px]">Borders</span><span class="mt-1 px-1.5 py-0.5 bg-terracotta-500 text-white font-bold rounded-full">8</span></div>
+                        <div class="flex flex-col items-center"><div class="p-1.5 bg-green-50 rounded border">↕️</div><span class="text-[10px]">Spacing</span><span class="mt-1 px-1.5 py-0.5 bg-terracotta-500 text-white font-bold rounded-full">9</span></div>
+                    </div>
+                </div>
+            `,
+            excel_ui: `
+                <div class="office-ribbon min-w-[560px] bg-white border border-gray-300 rounded-xl p-3 shadow-inner text-xs select-none space-y-2">
+                    <div class="flex items-center justify-between bg-green-50 p-2 rounded border border-green-200">
+                        <div class="flex items-center gap-3">
+                            <span class="font-bold text-green-800">Home Ribbon:</span>
+                            <span class="px-2 py-0.5 bg-white border rounded">Font</span>
+                            <span class="px-2 py-0.5 bg-white border rounded">Alignment</span>
+                            <span class="px-2 py-0.5 bg-white border rounded">Number</span>
+                        </div>
+                        <div class="flex items-center gap-2">
+                            <span class="px-2 py-0.5 bg-amber-100 border border-amber-300 rounded font-bold">Σ AutoSum ▾</span>
+                            <span class="px-1.5 py-0.5 bg-terracotta-500 text-white font-bold rounded-full">3</span>
+                        </div>
+                    </div>
+                    <div class="flex items-center gap-2 bg-gray-50 p-2 rounded border border-gray-300">
+                        <div class="flex items-center gap-1 bg-white px-3 py-1 border border-gray-400 rounded font-mono font-bold">
+                            <span>A1</span>
+                            <span class="px-1.5 py-0.2 bg-terracotta-500 text-white font-sans rounded-full text-[11px]">1</span>
+                        </div>
+                        <div class="flex items-center gap-2 flex-1 bg-white px-3 py-1 border border-gray-400 rounded">
+                            <span class="italic font-serif font-bold text-gray-500">fx</span>
+                            <span class="text-gray-600 flex-1">=SUM(B2:B10)</span>
+                            <span class="px-1.5 py-0.2 bg-terracotta-500 text-white font-sans font-bold rounded-full text-[11px]">2</span>
+                        </div>
+                    </div>
+                </div>
+            `,
+            outlook_2024: `
+                <div class="office-ribbon max-w-xs mx-auto bg-white border border-gray-300 rounded-xl p-3 shadow-inner text-xs">
+                    <div class="font-bold text-blue-800 border-b pb-1.5 mb-2">Favorites / Mail Folders (Outlook)</div>
+                    <ul class="space-y-1.5 font-semibold text-gray-700">
+                        <li class="flex justify-between bg-blue-50 px-2.5 py-1 rounded text-blue-900"><span>📥 Inbox</span><span class="font-bold">5210</span></li>
+                        <li class="flex justify-between px-2.5 py-1"><span>📝 Drafts</span><span class="text-green-700 font-bold">84</span></li>
+                        <li class="flex justify-between px-2.5 py-1"><span>📤 Sent Items</span><span class="font-bold">17</span></li>
+                        <li class="flex justify-between bg-red-50 px-2.5 py-1 rounded text-red-900"><span>🗑️ Deleted Items</span><span class="font-bold">188</span></li>
+                        <li class="flex justify-between px-2.5 py-1"><span>🚫 Junk Email</span><span>-</span></li>
+                    </ul>
+                </div>
+            `,
+            outlook_2023: `
+                <div class="office-ribbon max-w-xs mx-auto bg-white border border-gray-300 rounded-xl p-3 shadow-inner text-xs">
+                    <div class="font-bold text-blue-800 border-b pb-1.5 mb-2">Favorites / Mail Folders (Outlook)</div>
+                    <ul class="space-y-1.5 font-semibold text-gray-700">
+                        <li class="flex justify-between bg-blue-50 px-2.5 py-1 rounded text-blue-900"><span>📥 Inbox</span><span class="font-bold">2416</span></li>
+                        <li class="flex justify-between px-2.5 py-1"><span>📝 Drafts</span><span>-</span></li>
+                        <li class="flex justify-between px-2.5 py-1"><span>📤 Sent</span><span>-</span></li>
+                        <li class="flex justify-between bg-red-50 px-2.5 py-1 rounded text-red-900"><span>🗑️ Deleted Items</span><span class="font-bold">146</span></li>
+                        <li class="flex justify-between px-2.5 py-1"><span>📦 Archive</span><span class="font-bold">11</span></li>
+                        <li class="flex justify-between px-2.5 py-1"><span>🚫 Junk Email</span><span class="font-bold">44</span></li>
+                    </ul>
+                </div>
+            `
+        };
+
+        /* =========================================================================
+           2. قاعدة بيانات الامتحانات الثلاثة (مراجعة ومعتمدة بالكامل)
+           ========================================================================= */
+        const EXAMS_DATA = [
+            {
+                id: 'exam_2024',
+                year: 'العام الجامعي 2023 - 2024',
+                title: 'امتحان الفصل الدراسي الأول (نموذج 2024)',
+                professor: 'أ.د.م هيثم حسين يوسف عميش',
+                code: 'حاسب آلي م.ك. 11',
+                questions: [
+                    // السؤال الأول: اختيار من متعدد (71 - 108)
+                    { id: 1, num: 71, section: 'اختيار من متعدد (Word)', type: 'mcq', diagram: 'word_insert', q: 'يمكن إدراج معادلات رياضية عند الضغط على أيقونة السهم رقم:', options: ['16', '17', '18', '15'], correct: 2, exp: 'السهم رقم (18) يشير إلى أيقونة المعادلات (Equation) برمز π في تبويب Insert.' },
+                    { id: 2, num: 72, section: 'اختيار من متعدد (Word)', type: 'mcq', diagram: 'word_insert', q: 'يمكن إدراج موقع على الإنترنت (ارتباط تشعبي) عند الضغط على أيقونة السهم رقم:', options: ['11', '12', '13', '15'], correct: 0, exp: 'السهم رقم (11) يشير إلى أداة Hyperlink لإدراج روابط المواقع الإلكترونية.' },
+                    { id: 3, num: 73, section: 'اختيار من متعدد (Word)', type: 'mcq', diagram: 'word_insert', q: 'يمكن إدراج أرقام الصفحات عند الضغط على أيقونة السهم رقم:', options: ['16', '14', '13', '15'], correct: 1, exp: 'السهم رقم (14) يشير إلى أداة Page Number المسؤولة عن ترقيم الصفحات.' },
+                    { id: 4, num: 74, section: 'اختيار من متعدد (Word)', type: 'mcq', diagram: 'word_insert', q: 'يمكن إدراج رسم بياني (Chart) عند الضغط على أيقونة السهم رقم:', options: ['16', '17', '10', '9'], correct: 3, exp: 'السهم رقم (9) يشير إلى أيقونة Chart لإدراج الرسوم والمخططات البيانية.' },
+                    { id: 5, num: 75, section: 'اختيار من متعدد (Word)', type: 'mcq', diagram: 'word_insert', q: 'يمكن إدراج الرموز (Symbol) مثل Ω عند الضغط على أيقونة السهم رقم:', options: ['19', '17', '18', '15'], correct: 0, exp: 'السهم رقم (19) يشير إلى أداة Symbol لإدراج الرموز الخاصة.' },
+                    { id: 6, num: 76, section: 'اختيار من متعدد (Word)', type: 'mcq', diagram: 'word_insert', q: 'يمكن إدراج أغلفة للتقارير عند الضغط على أيقونة السهم رقم:', options: ['16', '7', '8', '1'], correct: 3, exp: 'السهم رقم (1) يشير إلى أداة Cover Page لإدراج صفحة غلاف جاهزة للتقرير.' },
+                    { id: 7, num: 77, section: 'اختيار من متعدد (Word)', type: 'mcq', diagram: 'word_insert', q: 'يمكن إدراج جدول مكون من 3 أعمدة و 4 صفوف عند الضغط على أيقونة السهم رقم:', options: ['6', '4', '3', '15'], correct: 1, exp: 'السهم رقم (4) يشير إلى أداة Table لإدراج الجداول وتحديد صفوفها وأعمدتها.' },
+                    { id: 8, num: 78, section: 'اختيار من متعدد (Word)', type: 'mcq', diagram: 'word_insert', q: 'يمكن إدراج صورة من الجهاز عند الضغط على أيقونة السهم رقم:', options: ['6', '7', '8', '5'], correct: 3, exp: 'السهم رقم (5) يشير إلى أيقونة Picture لإدراج الصور.' },
+                    { id: 9, num: 79, section: 'اختيار من متعدد (Word)', type: 'mcq', diagram: 'word_insert', q: 'يمكن إدراج فواصل بين الصفحات عند الضغط على أيقونة السهم رقم:', options: ['6', '3', '8', '15'], correct: 1, exp: 'السهم رقم (3) يشير إلى أداة Page Break لإنهاء الصفحة الحالية والبدء في صفحة جديدة.' },
+                    { id: 10, num: 80, section: 'اختيار من متعدد (Word)', type: 'mcq', diagram: 'word_insert', q: 'يمكن إدراج معادلات رياضية عند الضغط على أيقونة السهم رقم:', options: ['16', '17', '18', '15'], correct: 2, exp: 'السهم رقم (18) هو الخاص بأداة المعادلات Equation.' },
+                    { id: 11, num: 81, section: 'اختيار من متعدد (Word)', type: 'mcq', diagram: 'word_insert', q: 'يمكن إدراج مربع نص (عمود يمكن الكتابة فيه بحرية) عند الضغط على أيقونة السهم رقم:', options: ['16', '17', '18', '15'], correct: 3, exp: 'السهم رقم (15) يشير إلى أداة Text Box لإدراج مربع نص مستقل للكتابة بداخله.' },
+                    { id: 12, num: 82, section: 'اختيار من متعدد (Word)', type: 'mcq', diagram: 'word_insert', q: 'يمكن كتابة عنوان في الهامش العلوي لكل الصفحات عند الضغط على أيقونة السهم رقم:', options: ['6', '7', '12', '15'], correct: 2, exp: 'السهم رقم (12) يشير إلى أداة Header (رأس الصفحة) لتكرار العنوان في أعلى كل صفحة.' },
+                    { id: 13, num: 83, section: 'اختيار من متعدد (Word)', type: 'mcq', diagram: 'word_insert', q: 'يمكن إدراج الوقت والتاريخ عند الضغط على أيقونة السهم رقم:', options: ['12', '17', '13', '14'], correct: 1, exp: 'السهم رقم (17) يشير إلى مجموعة إدراج الوقت والتاريخ (Date & Time).' },
+                    { id: 14, num: 84, section: 'اختيار من متعدد (Word)', type: 'mcq', diagram: 'word_insert', q: 'يمكن كتابة عنوان في الهامش السفلي لكل الصفحات عند الضغط على أيقونة السهم رقم:', options: ['12', '17', '13', '14'], correct: 2, exp: 'السهم رقم (13) يشير إلى أداة Footer (ذيل الصفحة) للكتابة في الهامش السفلي.' },
+                    { id: 15, num: 85, section: 'اختيار من متعدد (Word)', type: 'mcq', diagram: 'word_insert', q: 'يمكن إدراج مربع أو دائرة (أشكال هندسية) عند الضغط على أيقونة السهم رقم:', options: ['6', '7', '8', '5'], correct: 1, exp: 'السهم رقم (7) يشير إلى أداة Shapes لإدراج الأشكال الهندسية.' },
+                    { id: 16, num: 86, section: 'اختيار من متعدد (Outlook)', type: 'mcq', diagram: 'outlook_2024', q: 'عدد الرسائل الواردة (Inbox) في الشكل التالي هو:', options: ['5210', '188', '17', '84'], correct: 0, exp: 'بجانب مجلد الوارد (Inbox) يظهر الرقم 5210.' },
+                    { id: 17, num: 87, section: 'اختيار من متعدد (Outlook)', type: 'mcq', diagram: 'outlook_2024', q: 'عدد الرسائل التي تم مسحها (Deleted Items) في الشكل التالي هو:', options: ['5210', '188', '17', '84'], correct: 1, exp: 'مجلد العناصر المحذوفة (Deleted Items) يحتوي على 188 رسالة.' },
+                    { id: 18, num: 88, section: 'اختيار من متعدد (Outlook)', type: 'mcq', diagram: 'outlook_2024', q: 'عدد الرسائل الموجودة في سلة المهملات (Deleted Items) في الشكل التالي هو:', options: ['5210', '188', '17', '84'], correct: 1, exp: 'سلة المهملات / العناصر المحذوفة (Deleted Items) تحتوي على 188 رسالة.' },
+                    { id: 19, num: 89, section: 'اختيار من متعدد (Word)', type: 'mcq', q: 'عند الضغط على CTRL + C لملف أو نص محدد في Word:', options: ['يتم فتح ملف جديد', 'يتم عمل غلاف للمستند', 'يتم قص الملف', 'يتم نسخ المحدد'], correct: 3, exp: 'الاختصار Ctrl + C يقوم بعملية النسخ (Copy) مع الإبقاء على الأصل.' },
+                    { id: 20, num: 90, section: 'اختيار من متعدد (Excel)', type: 'mcq', q: 'يستخدم شريط الصيغة (Formula Bar) في برنامج الإكسيل في:', options: ['يتم فتح ملف', 'كتابة المعادلات أو الدوال', 'تظهر عنوان الخلية', 'يتم تحديد المستند'], correct: 1, exp: 'شريط الصيغة (fx) مخصص لكتابة وتعديل المعادلات والدوال ومحتوى الخلية النشطة.' },
+                    { id: 21, num: 91, section: 'اختيار من متعدد (Excel)', type: 'mcq', q: 'عند الضغط على أداة Wrap Text (التفاف النص) في برنامج الإكسيل يمكن الكتابة في الخلية الواحدة:', options: ['سطر واحد', 'كلمة واحدة', 'أكثر من سطر', 'إدراج صورة'], correct: 2, exp: 'خاصية Wrap Text تقوم بلف النص الطويل ليظهر على أكثر من سطر داخل نفس الخلية.' },
+                    { id: 22, num: 92, section: 'اختيار من متعدد (Word)', type: 'mcq', q: 'عند الضغط على أيقونة WordArt يمكن إدراج:', options: ['خطوط ملونة زاهية ونصوص مزخرفة', 'غلاف للمستند', 'فواصل بين الصفحات', 'جدول'], correct: 0, exp: 'أداة WordArt تستخدم لإضافة نصوص فنية مزخرفة وملونة لتجميل العناوين.' },
+                    { id: 23, num: 93, section: 'اختيار من متعدد (PowerPoint)', type: 'mcq', q: 'يعتبر برنامج مايكروسوفت باوربوينت من البرامج البسيطة والفعالة في:', options: ['رسم جداول حسابية', 'لتنسيق كتب', 'لتجميل الملف', 'إعداد العروض التفاعلية والتقديمية'], correct: 3, exp: 'PowerPoint هو البرنامج المتخصص في تصميم العروض التقديمية والتفاعلية.' },
+                    { id: 24, num: 94, section: 'اختيار من متعدد (Page Layout)', type: 'mcq', diagram: 'word_layout', q: 'يمكن إدراج علامة مائية (Watermark) عند الضغط على أيقونة السهم رقم:', options: ['6', '7', '8', '5'], correct: 0, exp: 'السهم رقم (6) في تبويب Page Layout يشير إلى أداة العلامة المائية Watermark.' },
+                    { id: 25, num: 95, section: 'اختيار من متعدد (Page Layout)', type: 'mcq', diagram: 'word_layout', q: 'يمكن تعديل المسافات بين الأسطر والفقرات (Spacing) عند الضغط على أيقونة السهم رقم:', options: ['6', '7', '9', '5'], correct: 2, exp: 'السهم رقم (9) يشير إلى قسم Paragraph Spacing لتحديد المسافات قبل وبعد الفقرات.' },
+                    { id: 26, num: 96, section: 'اختيار من متعدد (Page Layout)', type: 'mcq', diagram: 'word_layout', q: 'يمكن تغيير لون الورقة (Page Color) عند الضغط على أيقونة السهم رقم:', options: ['6', '7', '8', '5'], correct: 1, exp: 'السهم رقم (7) يشير إلى أداة Page Color لتغيير لون خلفية الصفحة.' },
+                    { id: 27, num: 97, section: 'اختيار من متعدد (Page Layout)', type: 'mcq', diagram: 'word_layout', q: 'يمكن تغيير الهوامش (Margins) عند الضغط على أيقونة السهم رقم:', options: ['6', '2', '8', '5'], correct: 1, exp: 'السهم رقم (2) يشير إلى أداة Margins للتحكم في هوامش الصفحة.' },
+                    { id: 28, num: 98, section: 'اختيار من متعدد (Page Layout)', type: 'mcq', diagram: 'word_layout', q: 'يمكن تغيير حجم الورقة (Size) عند الضغط على أيقونة السهم رقم:', options: ['6', '7', '4', '5'], correct: 2, exp: 'السهم رقم (4) يشير إلى أداة Size لاختيار مقاس الورقة مثل A4.' },
+                    { id: 29, num: 99, section: 'اختيار من متعدد (Page Layout)', type: 'mcq', diagram: 'word_layout', q: 'يمكن تقسيم الصفحة إلى أعمدة (Columns) عند الضغط على أيقونة السهم رقم:', options: ['6', '3', '4', '5'], correct: 3, exp: 'السهم رقم (5) يشير إلى أداة Columns لتقسيم النص إلى أعمدة.' },
+                    { id: 30, num: 100, section: 'اختيار من متعدد (Excel)', type: 'mcq', q: 'مايكروسوفت إكسل هو برنامج متخصص يستخدم في:', options: ['رسم المخططات البيانية', 'عمل الحسابات', 'إنشاء الجداول الحسابية', 'كل ما سبق'], correct: 3, exp: 'برنامج Excel يجمع بين إنشاء الجداول، وإجراء العمليات الحسابية، ورسم المخططات البيانية.' },
+                    { id: 31, num: 101, section: 'اختيار من متعدد (Excel)', type: 'mcq', diagram: 'excel_ui', q: 'في واجهة الإكسيل، السهم رقم (1) يشير إلى:', options: ['إدراج أو إزالة صف', 'نوع المعادلة', 'عنوان الخلية (Name Box)', 'الخانة الخاصة بكتابة المعادلة'], correct: 2, exp: 'السهم رقم (1) يشير إلى مربع الاسم (Name Box) الذي يعرض عنوان الخلية النشطة مثل A1.' },
+                    { id: 32, num: 102, section: 'اختيار من متعدد (Excel)', type: 'mcq', diagram: 'excel_ui', q: 'في واجهة الإكسيل، السهم رقم (2) يشير إلى:', options: ['إدراج أو إزالة صف', 'نوع المعادلة', 'عنوان الخلية', 'الخانة الخاصة بكتابة المعادلة (Formula Bar)'], correct: 3, exp: 'السهم رقم (2) يشير إلى شريط الصيغة (Formula Bar) المخصص لكتابة المعادلات.' },
+                    { id: 33, num: 103, section: 'اختيار من متعدد (Excel)', type: 'mcq', q: 'أي من المعادلات التالية تمثل الصيغة الصحيحة لدالة COUNTIF:', options: ['=COUNTIF($B$2:$B$21,">0")', '=COUNTIF($B$2 $B$21,">0")', '=COUNTIF($B$2:$B$21">0")', '=COUNTIF($B$2:$B$21, >0)'], correct: 0, exp: 'الصيغة الصحيحة تتطلب وجود النقطتين (:) لتحديد النطاق، وفاصلة (,) ثم الشرط بين علامتي تنصيص ">0".' },
+                    { id: 34, num: 104, section: 'اختيار من متعدد (Excel)', type: 'mcq', q: 'أي من المعادلات التالية تمثل الصيغة الصحيحة لدالة LARGE:', options: ['=LARG($B$2:$B$20,4)', '=LARGE$B$2:$B$20,4)', '=LARGE($B$2:$B$20,4)', 'LARGE($B$2:$B$20,4)'], correct: 2, exp: 'يجب أن تبدأ الدالة بعلامة (=)، وتُكتب LARGE كاملة، ويُحاط النطاق والترتيب بأقواس.' },
+                    { id: 35, num: 105, section: 'اختيار من متعدد (Excel)', type: 'mcq', q: 'أي من المعادلات التالية تمثل الصيغة الصحيحة لدالة COUNTBLANK:', options: ['=COUNTBLANK(D2:D21)', 'COUNTBLANK(D2:D21)', '=COUNTBLANK(D2D21)', '=COUNTBLANK(D2:D21'], correct: 0, exp: 'الصيغة الصحيحة تبدأ بـ (=) وتحتوي على نقطتين بين بداية ونهاية النطاق وتُغلق بقوس.' },
+                    { id: 36, num: 106, section: 'اختيار من متعدد (Excel)', type: 'mcq', q: 'أي من المعادلات التالية تمثل الصيغة الصحيحة لدالة SMALL:', options: ['=SMAL($B$2:$B$21,3)', 'SMALL($B$2:$B$21,3)', '=SMALL(B2 $B$21,3)', '=SMALL($B$2:$B$21,3)'], correct: 3, exp: 'تُكتب الدالة =SMALL متبوعة بالنطاق المحدد بنقطتين ثم فاصلة ورقم الترتيب.' },
+                    { id: 37, num: 107, section: 'اختيار من متعدد (Excel)', type: 'mcq', q: 'في المعادلة التالية، الطالب الحاصل على 52 درجة سوف يحصل على تقدير:', formula: '=IF(B2>=90,"A+",IF(B2>=80,"B+",IF(B2>=50,"C+",IF(B2<50,"F",))))', options: ['A+', 'B+', 'C+', 'F'], correct: 2, exp: 'الدرجة 52 ليست >= 90 وليست >= 80، ولكنها تحقق الشرط الثالث (B2>=50) فيكون التقدير C+.' },
+                    { id: 38, num: 108, section: 'اختيار من متعدد (Excel)', type: 'mcq', q: 'في المعادلة التالية، الطالب الحاصل على 90 درجة سوف يحصل على تقدير:', formula: '=IF(B2>=90,"A+",IF(B2>=80,"B+",IF(B2>=50,"C+",IF(B2<50,"F",))))', options: ['A+', 'B+', 'C+', 'F'], correct: 0, exp: 'الشرط الأول هو (B2>=90) وبما أن 90 تساوي 90 فإنه يتحقق فوراً ويحصل على A+.' },
+
+                    // السؤال الثاني: ضع علامة صح أم خطأ (38 عبارة من صفحة 3)
+                    { id: 39, num: 1, section: 'صح أم خطأ (أساسيات الحاسب)', type: 'tf', q: 'من أهم برمجيات أنظمة التشغيل ويندوز أو أندرويد و Microsoft Office.', correct: false, exp: 'خطأ: ويندوز وأندرويد من أنظمة التشغيل، بينما Microsoft Office هو من البرامج التطبيقية (Application Software).' },
+                    { id: 40, num: 2, section: 'صح أم خطأ (أساسيات الحاسب)', type: 'tf', q: 'البرنامج هو مجموعة مرتبة من التعليمات مكتوبة بأحد لغات البرمجة.', correct: true, exp: 'صحيح: هذا هو التعريف العلمي الدقيق للبرنامج الحاسوبي.' },
+                    { id: 41, num: 3, section: 'صح أم خطأ (أساسيات الحاسب)', type: 'tf', q: 'يمكن استخدام جهاز الحاسب الآلي بدون تحميل برمجيات أنظمة التشغيل.', correct: false, exp: 'خطأ: نظام التشغيل هو الوسيط الأساسي لتشغيل الجهاز وإدارة موارده، وبدونه يصبح الحاسب مجرد قطعة معدنية لا تعمل.' },
+                    { id: 42, num: 4, section: 'صح أم خطأ (أساسيات الحاسب)', type: 'tf', q: 'End User هو الشخص المستخدم النهائي للحاسب.', correct: true, exp: 'صحيح: المصطلح End User يشير إلى المستخدم العادي الذي يتعامل مع البرامج والتطبيقات.' },
+                    { id: 43, num: 5, section: 'صح أم خطأ (أساسيات الحاسب)', type: 'tf', q: 'Network هي مجموعة من الحواسيب المرتبطة مع بعضها والتي لا يمكن مشاركة البيانات أو الاتصال إلكترونياً فيما بينهم.', correct: false, exp: 'خطأ: الهدف الأساسي من الشبكة (Network) هو ربط الحواسيب لتمكين مشاركة البيانات والاتصال الإلكتروني فيما بينها.' },
+                    { id: 44, num: 6, section: 'صح أم خطأ (أساسيات الحاسب)', type: 'tf', q: 'Internet هي أكبر شبكة للحاسبات في العالم، للتواصل مع ملايين المستخدمين من مواقع أخرى.', correct: true, exp: 'صحيح: الإنترنت هي الشبكة العالمية الكبرى التي تربط الملايين حول العالم.' },
+                    { id: 45, num: 7, section: 'صح أم خطأ (أساسيات الحاسب)', type: 'tf', q: 'Web هي واجهة متعددة الوسائط إلى العديد من الموارد المتاحة على شبكة الإنترنت.', correct: true, exp: 'صحيح: الشبكة العنكبوتية (WWW) توفر واجهة رسومية ومتعددة الوسائط لتصفح موارد الإنترنت.' },
+                    { id: 46, num: 8, section: 'صح أم خطأ (أساسيات الحاسب)', type: 'tf', q: 'Algorithm هي مجموعة من الخطوات الرياضية والمنطقية، وسميت الخوارزمية بهذا الاسم نسبة إلى البلد الذي نشأت فيه.', correct: false, exp: 'خطأ: سُميت الخوارزمية بهذا الاسم نسبة إلى العالم المسلم "محمد بن موسى الخوارزمي" وليس نسبة لبلد.' },
+                    { id: 47, num: 9, section: 'صح أم خطأ (أساسيات الحاسب)', type: 'tf', q: 'يستخدم حساس درجة الحرارة في التكييف في المهمة الأولى من معالجة الكمبيوتر للمعلومات.', correct: true, exp: 'صحيح: المهمة الأولى هي الإدخال (Input)، والحساس يقوم بقراءة وإدخال درجة الحرارة.' },
+                    { id: 48, num: 10, section: 'صح أم خطأ (أساسيات الحاسب)', type: 'tf', q: 'المعالجة Data processing هي عملية تحويل درجة الحرارة المقاسة إلى صورة رقمية يمكن التعامل معها.', correct: true, exp: 'صحيح: المعالجة هي تحويل البيانات الخام (الإشارات) إلى بيانات رقمية ومعلومات مفهومة.' },
+                    { id: 49, num: 11, section: 'صح أم خطأ (أساسيات الحاسب)', type: 'tf', q: 'Motherboard هي الجزء الرئيسي التي يتم توصيل فيها جميع القطع الأخرى بالكمبيوتر والتنسيق فيما بينها.', correct: true, exp: 'صحيح: اللوحة الأم (Motherboard) هي اللوحة الرئيسية التي تربط المعالج والذاكرة وباقي المكونات.' },
+                    { id: 50, num: 12, section: 'صح أم خطأ (أساسيات الحاسب)', type: 'tf', q: 'Processor هو العقل الرئيسي الذي يقوم بإدارة الكمبيوتر والتحكم في سرعته ويحتوي على وحدة تحكم فقط.', correct: false, exp: 'خطأ: المعالج يحتوي على وحدتين رئيسيتين: وحدة التحكم (CU) ووحدة الحساب والمنطق (ALU).' },
+                    { id: 51, num: 13, section: 'صح أم خطأ (أساسيات الحاسب)', type: 'tf', q: 'وحدة التحكم في المعالج يمكن من خلالها إصدار الأوامر في جميع أقسام الحاسب والتنسيق فيما بينهم.', correct: true, exp: 'صحيح: وحدة التحكم (Control Unit) تدير وتنسق تدفق البيانات والأوامر داخل الحاسب.' },
+                    { id: 52, num: 14, section: 'صح أم خطأ (أساسيات الحاسب)', type: 'tf', q: 'تم اختراع الحاسب الآلي في القرن الثامن عشر.', correct: false, exp: 'خطأ: تم وضع أسس الحاسب الميكانيكي في القرن التاسع عشر (تشارلز باباج) والحاسبات الإلكترونية في القرن العشرين.' },
+                    { id: 53, num: 15, section: 'صح أم خطأ (أساسيات الحاسب)', type: 'tf', q: 'يستخدم القرص الصلب في تخزين المعلومات والبيانات بصورة مؤقتة.', correct: false, exp: 'خطأ: القرص الصلب (Hard Disk) وحدة تخزين دائمة، أما التخزين المؤقت فيتم في الذاكرة العشوائية RAM.' },
+                    { id: 54, num: 16, section: 'صح أم خطأ (أساسيات الحاسب)', type: 'tf', q: 'الجيل الثاني للكمبيوتر كان عام 1965.', correct: false, exp: 'خطأ: الجيل الثاني للكمبيوتر (الترانزستور) كان في الفترة من 1953/1959 إلى 1964، وعام 1965 بدأ الجيل الثالث.' },
+                    { id: 55, num: 17, section: 'صح أم خطأ (أساسيات الحاسب)', type: 'tf', q: 'يعتبر الحاسب الآلي المحمول (Laptop) الكمبيوتر الأكثر استخداماً في العالم.', correct: false, exp: 'خطأ: الحاسب الشخصي المكتبي (PC) أو الهواتف الذكية تتفوق من حيث الانتشار العام، والمقصود في المنهج أن الحاسب الشخصي PC هو الأكثر شيوعاً.' },
+                    { id: 56, num: 18, section: 'صح أم خطأ (أساسيات الحاسب)', type: 'tf', q: 'الحاسب الآلي اللوحي (Tablet) يستخدم نظام تشغيل ويندوز أو نظام تشغيل الأندرويد.', correct: true, exp: 'صحيح: الأجهزة اللوحية تعمل بأنظمة تشغيل مثل Android أو Windows أو iPadOS.' },
+                    { id: 57, num: 19, section: 'صح أم خطأ (أساسيات الحاسب)', type: 'tf', q: 'يستخدم السيرفر (Server) في تشغيل عدد كبير من الحاسبات الشخصية والتنسيق فيما بينهم.', correct: true, exp: 'صحيح: الخادم (Server) يدير الشبكة ويخدم عدداً كبيراً من الأجهزة المتصلة به.' },
+                    { id: 58, num: 20, section: 'صح أم خطأ (أساسيات الحاسب)', type: 'tf', q: 'تتم معالجة الكمبيوتر للمعلومات على ثلاث خطوات.', correct: true, exp: 'صحيح: الخطوات الثلاث هي: الإدخال (Input)، المعالجة (Processing)، والإخراج (Output).' },
+                    { id: 59, num: 21, section: 'صح أم خطأ (أساسيات الحاسب)', type: 'tf', q: 'تتم المهمة الثانية لمعالجة المعلومات في القرص الصلب Hard Disk والشاشة.', correct: false, exp: 'خطأ: المهمة الثانية هي المعالجة وتتم داخل وحدة المعالجة المركزية (CPU)، بينما الشاشة للإخراج والقرص للتخزين.' },
+                    { id: 60, num: 22, section: 'صح أم خطأ (أساسيات الحاسب)', type: 'tf', q: 'Data هي المعلومات والبيانات التي يتم إدخالها للحاسب الآلي تمهيداً لبدء المعالجة.', correct: true, exp: 'صحيح: البيانات (Data) هي المادة الخام المدخلة للحاسب قبل معالجتها.' },
+                    { id: 61, num: 23, section: 'صح أم خطأ (أساسيات الحاسب)', type: 'tf', q: 'Data output هي عملية الاحتفاظ بالبيانات في الذاكرة الخاصة بالكمبيوتر لاسترجاعها عند الحاجة إليها.', correct: false, exp: 'خطأ: الاحتفاظ بالبيانات هو التخزين (Data Storage)، أما Data Output فهي إخراج النتائج للمستخدم.' },
+                    { id: 62, num: 24, section: 'صح أم خطأ (أساسيات الحاسب)', type: 'tf', q: 'يفقد الرام (RAM) أو الذاكرة العشوائية جميع المعلومات الموجودة داخلها عند عمل ريستارت أو غلق الجهاز.', correct: true, exp: 'صحيح: ذاكرة RAM هي ذاكرة مؤقتة متطايرة تفقد محتواها بمجرد انقطاع التيار الكهربائي.' },
+                    { id: 63, num: 25, section: 'صح أم خطأ (أساسيات الحاسب)', type: 'tf', q: 'يستخدم برنامج Microsoft Teams في إنشاء فصل تفاعلي لنقل المادة العلمية والتفاعل مع الطلاب.', correct: true, exp: 'صحيح: برنامج Teams مصمم للتعليم التفاعلي والاجتماعات والفصول الافتراضية.' },
+                    { id: 64, num: 26, section: 'صح أم خطأ (أساسيات الحاسب)', type: 'tf', q: 'عند توقف السيرفر الخاص بشركة جوجل فلن تتوقف خدمة الإنترنت في مصر مثل شركة مايكروسوفت.', correct: true, exp: 'صحيح: الإنترنت شبكة لا مركزية؛ توقف خوادم شركة واحدة لا يوقف شبكة الإنترنت بالكامل.' },
+                    { id: 65, num: 27, section: 'صح أم خطأ (أساسيات الحاسب)', type: 'tf', q: 'عند عمل ريستارت أو غلق الكمبيوتر فإن الروم (ROM) تفقد المعلومات المخزنة داخلها.', correct: false, exp: 'خطأ: ذاكرة القراءة فقط (ROM) ذاكرة دائمة لا تفقد بياناتها عند انقطاع الكهرباء.' },
+                    { id: 66, num: 28, section: 'صح أم خطأ (أساسيات الحاسب)', type: 'tf', q: 'جهاز كمبيوتر PC هو أكثر عملية وأكثر تطوراً ذلك لأنه تم دمج الأجزاء الكبيرة في أجزاء صغيرة خفيفة يمكن حملها.', correct: false, exp: 'خطأ: هذا الوصف ينطبق على الحاسب المحمول (Laptop)، وليس الحاسب المكتبي (PC).' },
+                    { id: 67, num: 29, section: 'صح أم خطأ (أساسيات الحاسب)', type: 'tf', q: 'تعتبر شاشة الموبايل والتاب (Touch screen) من وحدات الإخراج فقط.', correct: false, exp: 'خطأ: شاشة اللمس تعتبر وحدة إدخال وإخراج معاً (تُدخل الأوامر باللمس وتُخرج الصورة).' },
+                    { id: 68, num: 30, section: 'صح أم خطأ (أساسيات الحاسب)', type: 'tf', q: 'يتكون السيرفر من عدد كبير جداً من أجهزة الكمبيوتر فائقة السرعة ذات السعة التخزينية المنخفضة.', correct: false, exp: 'خطأ: السيرفر يتميز بسعة تخزينية هائلة وعالية جداً وليست منخفضة.' },
+                    { id: 69, num: 31, section: 'صح أم خطأ (أساسيات الحاسب)', type: 'tf', q: 'يعتبر تصميم برنامج لتصنيف الطلاب إلى راسب وناجح خوارزمية (Algorithm).', correct: true, exp: 'صحيح: وضع خطوات منطقية متسلسلة لحل مشكلة تصنيف الدرجات هو تطبيق للخوارزميات.' },
+                    { id: 70, num: 32, section: 'صح أم خطأ (تطبيقات الأوفيس)', type: 'tf', q: 'يختص (Outlook) بالإيميل الخاص بالطالب الذي يمكن من خلاله إرسال واستقبال الرسائل النصية والملفات.', correct: true, exp: 'صحيح: Microsoft Outlook هو برنامج إدارة البريد الإلكتروني الرسمي.' },
+                    { id: 71, num: 33, section: 'صح أم خطأ (تطبيقات الأوفيس)', type: 'tf', q: 'يستخدم (One Drive) في عمل محاضرة تفاعلية مع الطلبة.', correct: false, exp: 'خطأ: OneDrive هو خدمة تخزين سحابي للملفات، بينما المحاضرات التفاعلية تتم عبر Microsoft Teams.' },
+                    { id: 72, num: 34, section: 'صح أم خطأ (تطبيقات الأوفيس)', type: 'tf', q: 'يمكن إرسال رسالة بريد إلكتروني جديدة بالضغط على أيقونة Inbox.', correct: false, exp: 'خطأ: Inbox هو صندوق الرسائل الواردة، ولإرسال رسالة جديدة نضغط على New Email.' },
+                    { id: 73, num: 35, section: 'صح أم خطأ (تطبيقات الأوفيس)', type: 'tf', q: 'عند النقر فوق CTRL + A يمكن تحديد أول سطر من المستند في برنامج Word.', correct: false, exp: 'خطأ: الاختصار Ctrl + A يقوم بتحديد المستند بأكمله (Select All) وليس أول سطر فقط.' },
+                    { id: 74, num: 36, section: 'صح أم خطأ (تطبيقات الأوفيس)', type: 'tf', q: 'لا يوجد فرق بين الضغط على Save أو Save as في برنامج Word.', correct: false, exp: 'خطأ: Save يحفظ التعديلات على نفس الملف، بينما Save As يحفظ نسخة جديدة باسم أو مكان أو صيغة مختلفة.' },
+                    { id: 75, num: 37, section: 'صح أم خطأ (تطبيقات الأوفيس)', type: 'tf', q: 'Junk Emails هي الرسائل البريدية الموجودة في صندوق المخلفات فبالتالي يجب مسحها والتخلص منها نهائياً.', correct: false, exp: 'خطأ: Junk Emails هي الرسائل غير المرغوب فيها (السبام)، أما صندوق المحذوفات فهو Deleted Items.' },
+                    { id: 76, num: 38, section: 'صح أم خطأ (تطبيقات الأوفيس)', type: 'tf', q: 'كلما قمت بنسخ أي شيء في MS Word، يتم إرساله تلقائياً إلى الحافظة (Clipboard).', correct: true, exp: 'صحيح: الحافظة Clipboard تحتفظ مؤقتاً بالعناصر التي يتم نسخها أو قصها.' },
+                    { id: 77, num: 39, section: 'صح أم خطأ (تطبيقات الأوفيس)', type: 'tf', q: 'يستخدم الرمز CTRL + X في نسخ (Copy) جزء من مقالة في Word.', correct: false, exp: 'خطأ: Ctrl + X يستخدم لـ القص (Cut)، بينما النسخ هو Ctrl + C.' },
+                    { id: 78, num: 40, section: 'صح أم خطأ (تطبيقات الأوفيس)', type: 'tf', q: 'تستخدم قائمة Find and replace في البحث عن وظيفة.', correct: false, exp: 'خطأ: تُستخدم في البحث عن كلمة أو نص داخل المستند واستبداله بنص آخر.' }
+                ]
+            },
+            {
+                id: 'exam_2023',
+                year: 'العام الجامعي 2022 - 2023',
+                title: 'امتحان الفصل الدراسي الأول (نموذج 2023)',
+                professor: 'أ.د.م هيثم حسين يوسف عميش',
+                code: 'حاسب آلي م.ك. 11',
+                questions: [
+                    // السؤال الأول: صح أم خطأ (1 - 32 من صفحة 5)
+                    { id: 1, num: 1, section: 'صح أم خطأ (أساسيات الحاسب)', type: 'tf', q: 'تم اختراع الحاسب الآلي في القرن التاسع عشر.', correct: true, exp: 'صحيح: وفقاً لمنهج المقرر، وضع العالم تشارلز باباج فكرة وأسس الحاسب الآلي في القرن التاسع عشر.' },
+                    { id: 2, num: 2, section: 'صح أم خطأ (أساسيات الحاسب)', type: 'tf', q: 'الجيل الثاني للكمبيوتر كان عام 1953.', correct: true, exp: 'صحيح: بدأ الجيل الثاني المعتمد على الترانزستور في عام 1953 طبقاً لتسلسل الأجيال في المنهج.' },
+                    { id: 3, num: 3, section: 'صح أم خطأ (أساسيات الحاسب)', type: 'tf', q: 'يعتبر الحاسب الآلي المحمول (Laptop) الكمبيوتر الأكثر استخداماً في العالم.', correct: false, exp: 'خطأ: الحاسب الشخصي المكتبي (PC) هو الأكثر انتشاراً واستخداماً في المؤسسات والمنازل.' },
+                    { id: 4, num: 4, section: 'صح أم خطأ (أساسيات الحاسب)', type: 'tf', q: 'الحاسب الآلي اللوحي يستخدم نظام تشغيل ويندوز أو نظام تشغيل الأندرويد.', correct: true, exp: 'صحيح: الحواسيب اللوحية (Tablets) تدعم أنظمة Windows و Android.' },
+                    { id: 5, num: 5, section: 'صح أم خطأ (أساسيات الحاسب)', type: 'tf', q: 'يستخدم السيرفر في تشغيل عدد كبير من الحاسبات الشخصية والتنسيق فيما بينهم.', correct: true, exp: 'صحيح: الخادم (Server) يدير وينسق العمل بين أجهزة الشبكة.' },
+                    { id: 6, num: 6, section: 'صح أم خطأ (أساسيات الحاسب)', type: 'tf', q: 'تتم معالجة الكمبيوتر للمعلومات على خطوتين.', correct: false, exp: 'خطأ: تتم على ثلاث خطوات أساسية (إدخال - معالجة - إخراج).' },
+                    { id: 7, num: 7, section: 'صح أم خطأ (أساسيات الحاسب)', type: 'tf', q: 'تتم المهمة الثانية لمعالجة المعلومات من خلال مجموعة من السينسورات أو الحساسات.', correct: false, exp: 'خطأ: الحساسات تقوم بالمهمة الأولى (الإدخال)، أما المهمة الثانية (المعالجة) فتتم في المعالج.' },
+                    { id: 8, num: 8, section: 'صح أم خطأ (أساسيات الحاسب)', type: 'tf', q: 'Data هي المعلومات والبيانات التي يتم إدخالها للحاسب الآلي تمهيداً لبدء المعالجة.', correct: true, exp: 'صحيح: البيانات المدخلة هي المادة الأولية لعملية المعالجة.' },
+                    { id: 9, num: 9, section: 'صح أم خطأ (أساسيات الحاسب)', type: 'tf', q: 'Data output هي عملية الاحتفاظ بالبيانات في الذاكرة الخاصة بالكمبيوتر لاسترجاعها عند الحاجة إليها.', correct: false, exp: 'خطأ: هذه عملية التخزين (Storage) وليست الإخراج (Output).' },
+                    { id: 10, num: 10, section: 'صح أم خطأ (أساسيات الحاسب)', type: 'tf', q: 'الرام أو الذاكرة العشوائية عند عمل ريستارت أو غلق الجهاز يتم الاحتفاظ بجميع المعلومات الموجودة داخلها.', correct: false, exp: 'خطأ: الذاكرة العشوائية RAM تفقد جميع بياناتها بمجرد إغلاق الجهاز أو إعادة تشغيله.' },
+                    { id: 11, num: 11, section: 'صح أم خطأ (أساسيات الحاسب)', type: 'tf', q: 'الباور سبلاي (Power Supply) يقوم بتحويل الفولت من 220 فولت إلى 12 فولت ليتلاءم مع اللوحة الأم وذلك لتشغيلها.', correct: true, exp: 'صحيح: وحدة إمداد الطاقة تحول التيار المتردد المرتفع (220V) إلى تيار مستمر منخفض (12V/5V/3.3V) يناسب مكونات اللوحة الأم.' },
+                    { id: 12, num: 12, section: 'صح أم خطأ (أساسيات الحاسب)', type: 'tf', q: 'يستخدم برنامج Microsoft Teams في إنشاء فصل تفاعلي لنقل المادة العلمية والتفاعل مع الطلاب.', correct: true, exp: 'صحيح: Teams منصة تعليمية تفاعلية متكاملة.' },
+                    { id: 13, num: 13, section: 'صح أم خطأ (أساسيات الحاسب)', type: 'tf', q: 'جهاز كمبيوتر PC هو أكثر عملية وأكثر تطوراً ذلك لأنه تم دمج الأجزاء الكبيرة في أجزاء صغيرة خفيفة.', correct: false, exp: 'خطأ: هذا ينطبق على الحاسب المحمول (Laptop).' },
+                    { id: 14, num: 14, section: 'صح أم خطأ (أساسيات الحاسب)', type: 'tf', q: 'الخادم (Server) هو حاسب آلي له ذاكرة كبيرة وسرعته عالية حيث يمكن استخدامه في تشغيل عدد كبير من الحاسبات الشخصية.', correct: true, exp: 'صحيح: يتميز السيرفر بقدرات معالجة وتخزين فائقة لخدمة الشبكة.' },
+                    { id: 15, num: 15, section: 'صح أم خطأ (أساسيات الحاسب)', type: 'tf', q: 'عند حفظ أي بيانات على موقع Outlook فإنها تخزن في السيرفر الخاص بشركة جوجل.', correct: false, exp: 'خطأ: خدمة Outlook تابعة لشركة مايكروسوفت (Microsoft) وتُخزن على خوادمها وليس جوجل.' },
+                    { id: 16, num: 16, section: 'صح أم خطأ (أساسيات الحاسب)', type: 'tf', q: 'يستخدم حساس قياس درجة الحرارة في التكييف في المهمة الأولى من معالجة الكمبيوتر للمعلومات.', correct: true, exp: 'صحيح: الحساس يقوم بإدخال البيانات (المهمة الأولى).' },
+                    { id: 17, num: 17, section: 'صح أم خطأ (أساسيات الحاسب)', type: 'tf', q: 'يستخدم الكمبيوتر الداخلي في التكييف في المهمة الأولى من معالجة الكمبيوتر للمعلومات.', correct: false, exp: 'خطأ: المعالج الداخلي يقوم بالمهمة الثانية (المعالجة) واتخاذ القرار بتشغيل أو فصل الضاغط.' },
+                    { id: 18, num: 18, section: 'صح أم خطأ (أساسيات الحاسب)', type: 'tf', q: 'تستخدم شاشة عرض درجة الحرارة في التكييف في المهمة الثالثة من معالجة الكمبيوتر للمعلومات.', correct: true, exp: 'صحيح: الشاشة تقوم بالمهمة الثالثة وهي الإخراج (Output) لعرض النتيجة للمستخدم.' },
+                    { id: 19, num: 19, section: 'صح أم خطأ (أساسيات الحاسب)', type: 'tf', q: 'Data processing هي عملية تحويل درجة الحرارة المقاسة إلى صورة رقمية يمكن التعامل معها.', correct: true, exp: 'صحيح: المعالجة تحول الإشارات المقاسة إلى قيم رقمية ومعلومات.' },
+                    { id: 20, num: 20, section: 'صح أم خطأ (أساسيات الحاسب)', type: 'tf', q: 'المعالج هو الجزء الرئيسي التي يتم توصيل فيها جميع القطع الأخرى ويستخدم في نقل البيانات لمختلف أجزاء الكمبيوتر.', correct: false, exp: 'خطأ: هذا تعريف اللوحة الأم (Motherboard) وليس المعالج.' },
+                    { id: 21, num: 21, section: 'صح أم خطأ (أساسيات الحاسب)', type: 'tf', q: 'يعتبر المعالج هو العقل الرئيسي الذي يقوم بإدارة الكمبيوتر والتحكم في سرعته.', correct: true, exp: 'صحيح: وحدة المعالجة المركزية (CPU) هي عقل الحاسب.' },
+                    { id: 22, num: 22, section: 'صح أم خطأ (أساسيات الحاسب)', type: 'tf', q: 'وحدة الحساب والمنطق يمكن من خلالها إصدار الأوامر في جميع أقسام الحاسب والتنسيق فيما بينهم.', correct: false, exp: 'خطأ: إصدار الأوامر والتنسيق هو وظيفة وحدة التحكم (CU)، أما وحدة الحساب والمنطق (ALU) فوظيفتها العمليات الحسابية والمنطقية.' },
+                    { id: 23, num: 23, section: 'صح أم خطأ (أساسيات الحاسب)', type: 'tf', q: 'يستخدم القرص الصلب في تخزين المعلومات والبيانات.', correct: true, exp: 'صحيح: القرص الصلب (Hard Disk) هو وحدة التخزين الرئيسية في الحاسب.' },
+                    { id: 24, num: 24, section: 'صح أم خطأ (أساسيات الحاسب)', type: 'tf', q: 'وحدة التحكم يتم فيها معالجة جميع العمليات الحسابية والمنطقية.', correct: false, exp: 'خطأ: العمليات الحسابية والمنطقية تتم في وحدة الحساب والمنطق (ALU).' },
+                    { id: 25, num: 25, section: 'صح أم خطأ (أساسيات الحاسب)', type: 'tf', q: 'من أهم برمجيات أنظمة التشغيل ويندوز أو أندرويد و Microsoft Office.', correct: false, exp: 'خطأ: Microsoft Office من البرامج التطبيقية وليس من أنظمة التشغيل.' },
+                    { id: 26, num: 26, section: 'صح أم خطأ (أساسيات الحاسب)', type: 'tf', q: 'يعتبر جهاز الحاسب الآلي بدون برمجيات أنظمة التشغيل قطعة من الحديد لا يمكن استخدامها.', correct: true, exp: 'صحيح: نظام التشغيل هو الروح البرمجية التي تشغل المكونات المادية.' },
+                    { id: 27, num: 27, section: 'صح أم خطأ (أساسيات الحاسب)', type: 'tf', q: 'البرنامج هو مجموعة مرتبة من التعليمات مكتوبة بأحد لغات البرمجة لا يمكن تخزينها على الحاسب.', correct: false, exp: 'خطأ: البرامج يتم تخزينها على وسائط التخزين في الحاسب لتشغيلها وقت الحاجة.' },
+                    { id: 28, num: 28, section: 'صح أم خطأ (أساسيات الحاسب)', type: 'tf', q: 'End User هو الشخص الذي يقوم بكتابة برامج للحاسب يمكن تطبيقها عملياً.', correct: false, exp: 'خطأ: من يكتب البرامج هو المبرمج (Programmer)، أما End User فهو المستخدم النهائي.' },
+                    { id: 29, num: 29, section: 'صح أم خطأ (أساسيات الحاسب)', type: 'tf', q: 'Network هي مجموعة من الحواسيب المرتبطة مع بعضها من أجل مشاركة البيانات والاتصال إلكترونياً كل مع الآخر.', correct: true, exp: 'صحيح: هذا هو التعريف الصحيح للشبكة.' },
+                    { id: 30, num: 30, section: 'صح أم خطأ (أساسيات الحاسب)', type: 'tf', q: 'Internet هي أكبر شبكة للحاسبات في العالم، يمكن توصيل مستخدم الحاسب مع الملايين من الناس في موقع Facebook فقط لا غير.', correct: false, exp: 'خطأ: الإنترنت تتيح التواصل والوصول لملايين المواقع والخدمات وليس فيسبوك فقط.' },
+                    { id: 31, num: 31, section: 'صح أم خطأ (أساسيات الحاسب)', type: 'tf', q: 'Web هي واجهة متعددة الوسائط إلى العديد من الموارد المتاحة على شبكة الإنترنت.', correct: true, exp: 'صحيح: الشبكة العنكبوتية (Web) هي واجهة تصفح موارد الإنترنت.' },
+                    { id: 32, num: 32, section: 'صح أم خطأ (أساسيات الحاسب)', type: 'tf', q: 'Algorithm هي مجموعة من الخطوات الرياضية والمنطقية المتسلسلة، والتي تصمم لحل مشكلة ما، وسميت الخوارزمية بهذا الاسم نسبة إلى البلد الذي نشأت فيه.', correct: false, exp: 'خطأ: سُميت نسبة إلى العالم الخوارزمي وليس البلد.' },
+
+                    // السؤال الثاني: اختيار من متعدد (71 - 110 من صفحات 6 و 7 و 8)
+                    { id: 33, num: 71, section: 'اختيار من متعدد (Word)', type: 'mcq', diagram: 'word_insert', q: 'عند الضغط على أيقونة السهم رقم (1) يمكن إدراج:', options: ['صفحة فارغة', 'أغلفة جاهزة (Cover Page)', 'فواصل بين الصفحات', 'جدول'], correct: 1, exp: 'السهم رقم (1) يشير إلى Cover Page لإدراج غلاف جاهز للمستند.' },
+                    { id: 34, num: 72, section: 'اختيار من متعدد (Word)', type: 'mcq', diagram: 'word_insert', q: 'عند الضغط على أيقونة السهم رقم (2) يمكن إدراج:', options: ['صفحة جديدة فارغة (Blank Page)', 'غلاف للمستند', 'فواصل بين الصفحات', 'جدول'], correct: 0, exp: 'السهم رقم (2) يشير إلى Blank Page لإضافة صفحة فارغة جديدة.' },
+                    { id: 35, num: 73, section: 'اختيار من متعدد (Word)', type: 'mcq', diagram: 'word_insert', q: 'عند الضغط على أيقونة السهم رقم (3) يمكن إدراج:', options: ['صفحة', 'غلاف للمستند', 'فواصل بين الصفحات (Page Break)', 'جدول'], correct: 2, exp: 'السهم رقم (3) يشير إلى Page Break لعمل فاصل صفحات.' },
+                    { id: 36, num: 74, section: 'اختيار من متعدد (Word)', type: 'mcq', diagram: 'word_insert', q: 'عند الضغط على أيقونة السهم رقم (18) يمكن إدراج:', options: ['صفحة', 'غلاف للمستند', 'فواصل بين الصفحات', 'معادلات رياضية (Equation)'], correct: 3, exp: 'السهم رقم (18) يشير إلى رمز π الخاص بالمعادلات الرياضية.' },
+                    { id: 37, num: 75, section: 'اختيار من متعدد (Word)', type: 'mcq', diagram: 'word_insert', q: 'عند الضغط على أيقونة السهم رقم (4) يمكن إدراج:', options: ['صفحة', 'غلاف للمستند', 'فواصل بين الصفحات', 'جدول (Table)'], correct: 3, exp: 'السهم رقم (4) يشير إلى أداة الجدول Table.' },
+                    { id: 38, num: 76, section: 'اختيار من متعدد (Word)', type: 'mcq', diagram: 'word_insert', q: 'عند الضغط على أيقونة السهم رقم (5) يمكن إدراج:', options: ['صفحة فارغة', 'صورة (Picture)', 'فواصل بين الصفحات', 'جدول'], correct: 1, exp: 'السهم رقم (5) يشير إلى أيقونة إدراج صورة Picture.' },
+                    { id: 39, num: 77, section: 'اختيار من متعدد (Word)', type: 'mcq', diagram: 'word_insert', q: 'عند الضغط على أيقونة السهم رقم (7) يمكن إدراج:', options: ['أشكال هندسية (Shapes)', 'غلاف للمستند', 'فواصل بين الصفحات', 'جدول'], correct: 0, exp: 'السهم رقم (7) يشير إلى أداة الأشكال الهندسية Shapes.' },
+                    { id: 40, num: 78, section: 'اختيار من متعدد (Word)', type: 'mcq', diagram: 'word_insert', q: 'عند الضغط على أيقونة السهم رقم (8) يمكن إدراج:', options: ['صور', 'غلاف للمستند', 'مخططات هيكلية وتوضيحية (SmartArt)', 'معادلات رياضية'], correct: 2, exp: 'السهم رقم (8) يشير إلى أداة SmartArt لإنشاء المخططات الهيكلية.' },
+                    { id: 41, num: 79, section: 'اختيار من متعدد (Word)', type: 'mcq', diagram: 'word_insert', q: 'عند الضغط على أيقونة السهم رقم (9) يمكن إدراج:', options: ['رسم بياني (Chart)', 'غلاف للمستند', 'فواصل بين الصفحات', 'جدول'], correct: 0, exp: 'السهم رقم (9) يشير إلى أداة الرسم البياني Chart.' },
+                    { id: 42, num: 80, section: 'اختيار من متعدد (Word)', type: 'mcq', diagram: 'word_insert', q: 'عند الضغط على أيقونة السهم رقم (11) يمكن إدراج:', options: ['صفحة فارغة', 'غلاف للمستند', 'فواصل بين الصفحات', 'عنوان موقع إلكتروني (Hyperlink)'], correct: 3, exp: 'السهم رقم (11) يشير إلى أداة Hyperlink لإدراج رابط موقع إلكتروني.' },
+                    { id: 43, num: 81, section: 'اختيار من متعدد (Word)', type: 'mcq', diagram: 'word_insert', q: 'عند الضغط على أيقونة السهم رقم (12) يمكن إدراج:', options: ['عنوان في رأس الصفحة (Header)', 'غلاف للمستند', 'فواصل بين الصفحات', 'عنوان في ذيل الصفحة'], correct: 0, exp: 'السهم رقم (12) يشير إلى أداة Header لرأس الصفحة.' },
+                    { id: 44, num: 82, section: 'اختيار من متعدد (Word)', type: 'mcq', diagram: 'word_insert', q: 'عند الضغط على أيقونة السهم رقم (13) يمكن إدراج:', options: ['عنوان في رأس الصفحة', 'غلاف للمستند', 'فواصل بين الصفحات', 'عنوان في ذيل الصفحة (Footer)'], correct: 3, exp: 'السهم رقم (13) يشير إلى أداة Footer لذيل الصفحة.' },
+                    { id: 45, num: 83, section: 'اختيار من متعدد (Word)', type: 'mcq', diagram: 'word_insert', q: 'يمكن إدراج الوقت والتاريخ عند الضغط على أيقونة السهم رقم:', options: ['12', '17', '13', '14'], correct: 1, exp: 'السهم رقم (17) يشير إلى أيقونة Date & Time.' },
+                    { id: 46, num: 84, section: 'اختيار من متعدد (Word)', type: 'mcq', diagram: 'word_insert', q: 'يمكن إدراج الرمز (Ω) عند الضغط على أيقونة السهم رقم:', options: ['19', '17', '13', '14'], correct: 0, exp: 'السهم رقم (19) يشير إلى أداة Symbol.' },
+                    { id: 47, num: 85, section: 'اختيار من متعدد (Word)', type: 'mcq', diagram: 'word_insert', q: 'يمكن إدراج المعادلة الرياضية (2X / 10) عند الضغط على أيقونة السهم رقم:', options: ['12', '17', '18', '14'], correct: 2, exp: 'السهم رقم (18) يشير إلى أداة المعادلات Equation.' },
+                    { id: 48, num: 86, section: 'اختيار من متعدد (Outlook)', type: 'mcq', diagram: 'outlook_2023', q: 'عدد الرسائل الواردة (Inbox) في الشكل التالي هو:', options: ['11', '146', '2416', '44'], correct: 2, exp: 'يظهر بجانب صندوق الوارد (Inbox) الرقم 2416.' },
+                    { id: 49, num: 87, section: 'اختيار من متعدد (Outlook)', type: 'mcq', diagram: 'outlook_2023', q: 'عدد الرسائل التي تم مسحها (Deleted Items) في الشكل التالي هو:', options: ['11', '146', '2416', '44'], correct: 1, exp: 'يظهر بجانب العناصر المحذوفة (Deleted Items) الرقم 146.' },
+                    { id: 50, num: 88, section: 'اختيار من متعدد (Outlook)', type: 'mcq', diagram: 'outlook_2023', q: 'عدد الرسائل الموجودة في سلة المهملات (Deleted Items) في الشكل التالي هو:', options: ['11', '146', '2416', '44'], correct: 1, exp: 'سلة المهملات / العناصر المحذوفة تحتوي على 146 رسالة.' },
+                    { id: 51, num: 89, section: 'اختيار من متعدد (Word)', type: 'mcq', q: 'عند الضغط على CTRL + A لملف Word:', options: ['يتم فتح ملف جديد', 'يتم عمل غلاف للمستند', 'فواصل بين الصفحات', 'يتم تحديد المستند بأكمله'], correct: 3, exp: 'Ctrl + A تعني Select All أي تحديد كافة محتويات المستند.' },
+                    { id: 52, num: 90, section: 'اختيار من متعدد (Word)', type: 'mcq', q: 'عند النقر فوق السهم الصغير الموجود أسفل مجموعة الحافظة (Clipboard):', options: ['يتم فتح ملف جديد', 'يتم عمل غلاف للمستند', 'تظهر جميع العناصر التي سبق نسخها أو قصها', 'يتم تحديد المستند'], correct: 2, exp: 'فتح لوحة الحافظة (Clipboard Pane) يعرض سجل العناصر المنسوخة مؤخراً.' },
+                    { id: 53, num: 91, section: 'اختيار من متعدد (Word)', type: 'mcq', q: 'عند الضغط على CTRL + X لجزء محدد في ملف Word:', options: ['يتم فتح ملف جديد', 'يتم نسخ جميع الأجزاء المحددة', 'يتم قص جميع الأجزاء التي سبق تحديدها في الملف', 'يتم تحديد المستند بأكمله'], correct: 2, exp: 'الاختصار Ctrl + X يقوم بعملية القص (Cut) لنقل النص المحدد.' },
+                    { id: 54, num: 92, section: 'اختيار من متعدد (Word)', type: 'mcq', q: 'عند الضغط على أيقونة WordArt يمكن إدراج:', options: ['خطوط ملونة زاهية وتنسيقات فنية للنص', 'غلاف للمستند', 'فواصل بين الصفحات', 'جدول'], correct: 0, exp: 'WordArt مخصصة لإدراج نصوص فنية مزخرفة بألوان وتأثيرات جذابة.' },
+                    { id: 55, num: 93, section: 'اختيار من متعدد (Word)', type: 'mcq', q: 'عند الضغط على أيقونة Page Number يمكن إدراج أرقام الصفحات في:', options: ['رأس الصفحة فقط', 'غلاف المستند', 'ذيل الصفحة فقط', 'في رأس الصفحة أو في ذيل الصفحة (أو الهوامش)'], correct: 3, exp: 'أداة Page Number تتيح وضع الترقيم في أعلى الصفحة (Top) أو أسفلها (Bottom) أو في الهوامش.' },
+                    { id: 56, num: 94, section: 'اختيار من متعدد (Page Layout)', type: 'mcq', diagram: 'word_layout', q: 'عند الضغط على أيقونة السهم رقم (1) في تبويب Page Layout يمكن إدراج:', options: ['رأس الصفحة فقط', 'غلاف للمستند', 'فواصل بين الصفحات', 'نماذج تنسيق جاهزة ملونة (Themes)'], correct: 3, exp: 'السهم رقم (1) يشير إلى أداة Themes لتطبيق نسق ألوان وخطوط جاهز على المستند.' },
+                    { id: 57, num: 95, section: 'اختيار من متعدد (Page Layout)', type: 'mcq', diagram: 'word_layout', q: 'عند الضغط على أيقونة السهم رقم (2) يمكن ضبط:', options: ['لون الصفحة', 'أرقام الأسطر', 'اتجاه الطباعة', 'الهوامش الخاصة بالورقة (Margins)'], correct: 3, exp: 'السهم رقم (2) يشير إلى أداة الهوامش Margins.' },
+                    { id: 58, num: 96, section: 'اختيار من متعدد (Page Layout)', type: 'mcq', diagram: 'word_layout', q: 'عند الضغط على أيقونة السهم رقم (6) يمكن إدراج:', options: ['رأس الصفحة فقط', 'علامة مائية (Watermark)', 'ألوان الصفحات', 'نماذج جاهزة ملونة'], correct: 1, exp: 'السهم رقم (6) يشير إلى أداة العلامة المائية Watermark.' },
+                    { id: 59, num: 97, section: 'اختيار من متعدد (Page Layout)', type: 'mcq', diagram: 'word_layout', q: 'عند الضغط على أيقونة السهم رقم (8) يمكن تعديل:', options: ['لون الصفحة', 'إطارات وحدود الصفحة (Page Borders)', 'اتجاه الطباعة', 'الهوامش'], correct: 1, exp: 'السهم رقم (8) يشير إلى أداة Page Borders لعمل إطار حول الصفحة.' },
+                    { id: 60, num: 98, section: 'اختيار من متعدد (Word)', type: 'mcq', q: 'يتم عمل العلامة المائية (Watermark) في الملف بغرض:', options: ['لتجميل الملف فقط', 'لتنسيق المسافات بين الأسطر', 'لتغيير اتجاه الطباعة', 'لضمان ملكية الملف وحماية حقوقه ومنع التصوير غير المصرح'], correct: 3, exp: 'الهدف الأساسي من العلامة المائية هو إثبات ملكية المستند أو حالته (مثل سري / مسودة).' },
+                    { id: 61, num: 99, section: 'اختيار من متعدد (Excel)', type: 'mcq', q: 'مايكروسوفت إكسل هو برنامج متخصص يستخدم في:', options: ['رسم المخططات البيانية', 'عمل الحسابات', 'إنشاء الجداول الحسابية', 'كل ما سبق'], correct: 3, exp: 'الإكسل يقوم بكل هذه الوظائف مجتمعة.' },
+                    { id: 62, num: 100, section: 'اختيار من متعدد (Access)', type: 'mcq', q: 'مايكروسوفت أكسس (Microsoft Access) هو برنامج متخصص يستخدم في إنشاء:', options: ['رسم المخططات البيانية', 'عمل الحسابات', 'الجداول الحسابية', 'قواعد البيانات (Database)'], correct: 3, exp: 'Microsoft Access هو نظام إدارة قواعد البيانات العلائقية ضمن حزمة الأوفيس.' },
+                    { id: 63, num: 101, section: 'اختيار من متعدد (Excel)', type: 'mcq', diagram: 'excel_ui', q: 'السهم رقم (1) في واجهة الإكسيل يشير إلى:', options: ['إدراج أو إزالة صف', 'نوع المعادلة', 'عنوان الخلية (Name Box)', 'الخانة الخاصة بكتابة المعادلة'], correct: 2, exp: 'السهم رقم (1) يشير إلى مربع الاسم الذي يعرض عنوان الخلية الحالية (A1).' },
+                    { id: 64, num: 102, section: 'اختيار من متعدد (Excel)', type: 'mcq', diagram: 'excel_ui', q: 'السهم رقم (2) في واجهة الإكسيل يشير إلى:', options: ['إدراج أو إزالة صف', 'نوع المعادلة', 'عنوان الخلية', 'الخانة الخاصة بكتابة المعادلة (Formula Bar)'], correct: 3, exp: 'السهم رقم (2) يشير إلى شريط الصيغة (Formula Bar).' },
+                    { id: 65, num: 103, section: 'اختيار من متعدد (Excel)', type: 'mcq', q: 'أي من المعادلات التالية تمثل دالة COUNTIF بشكل صحيح:', options: ['=COUNTIF($B$2 B21,">0")', '=COUNTIF($B$2:$B$21,">0")', '=COUNTIF($B$2:$B$21">0")', '=COUNTIF($B$2:$B$2,0)'], correct: 1, exp: 'الصيغة الصحيحة تحتوي على علامة = ونقطتين للنطاق وفاصلة قبل الشرط ">0".' },
+                    { id: 66, num: 104, section: 'اختيار من متعدد (Excel)', type: 'mcq', q: 'أي من المعادلات التالية تمثل دالة LARGE بشكل صحيح:', options: ['=LARG($B$2:$B$20,4)', '=LARGE B$2-$R$20,4)', '=LARGE($B$2:$B$20,4)', 'LARGE($B$2:$B$20,4)'], correct: 2, exp: 'تُكتب الدالة =LARGE($B$2:$B$20,4) لإيجاد رابع أكبر قيمة في النطاق.' },
+                    { id: 67, num: 105, section: 'اختيار من متعدد (Excel)', type: 'mcq', q: 'أي من المعادلات التالية تمثل دالة COUNTBLANK بشكل صحيح:', options: ['=COUNTBLANK(D2:D21)', 'COUNTBLANK(D2:D21)', '=COUNTBLANK(D2D21)', '=COUNTBLANK(D2:D21'], correct: 0, exp: 'تُستخدم =COUNTBLANK(D2:D21) لعد الخلايا الفارغة في النطاق المحدد.' },
+                    { id: 68, num: 106, section: 'اختيار من متعدد (Excel)', type: 'mcq', q: 'أي من المعادلات التالية تمثل دالة SMALL بشكل صحيح:', options: ['=SMAL($B$2:$B$21,3)', 'SMALL($B$2:$B$21,3)', '=SMALL(B2 $B$21,3)', '=SMALL($B$2:$B$21,3)'], correct: 3, exp: 'تُكتب =SMALL($B$2:$B$21,3) لإيجاد ثالث أصغر قيمة.' },
+                    { id: 69, num: 107, section: 'اختيار من متعدد (Excel)', type: 'mcq', q: 'في المعادلة التالية، الطالب الحاصل على 50 درجة سوف يحصل على تقدير:', formula: '=IF(B2>=90,"A+",IF(B2>=80,"B+",IF(B2>=50,"C+",IF(B2<50,"F",))))', options: ['A+', 'B+', 'C+', 'F'], correct: 2, exp: 'الشرط الثالث هو (B2>=50) أي أكبر من أو يساوي 50، وبالتالي يحصل على C+.' },
+                    { id: 70, num: 108, section: 'اختيار من متعدد (Excel)', type: 'mcq', q: 'في المعادلة التالية، الطالب الحاصل على 89 درجة سوف يحصل على تقدير:', formula: '=IF(B2>=90,"A+",IF(B2>=80,"B+",IF(B2>=50,"C+",IF(B2<50,"F",))))', options: ['A+', 'B+', 'C+', 'F'], correct: 1, exp: 'الدرجة 89 أقل من 90 ولكنها أكبر من أو تساوي 80، فيتحقق الشرط الثاني وتكون النتيجة B+.' },
+                    { id: 71, num: 109, section: 'اختيار من متعدد (Excel)', type: 'mcq', q: 'إذا كانت قيمة X مخزنة في الخلية B2، لإيجاد قيمة Y في المعادلة الرياضية التالية على الإكسيل يتم كتابتها:', formula: 'Y = (2x⁵ / 3) + (x² / 3) - 10', options: ['=((2*R7^5)/3)+((B2^2)/3-10', '=((2*B2^5)/3)+((B2^2)/3)-10', '=(((2*Bz"3y/3)+((B2"z)/3)-10)', '=(((2*B2^5)/3)-((B2^2)/3)+10)'], correct: 1, exp: 'في الإكسيل يُستخدم الرمز (*) للضرب والرمز (^) للأس، مع مراعاة توازن الأقواس وعلامة (=) في البداية.' },
+                    { id: 72, num: 110, section: 'اختيار من متعدد (Excel)', type: 'mcq', q: 'إذا كانت قيمة X مخزنة في الخلية B2، لإيجاد قيمة Y (الجذر التكعيبي لـ 2x⁵) على الإكسيل يتم كتابتها:', formula: 'Y = ∛(2x⁵)  =  (2x⁵)^(1/3)', options: ['=((2*B2^5^(1/3))', '=((2*B2^5)^(1/3))', '=2*B2^5)^(1/3))', '=((7*B2^5*(1/3))'], correct: 1, exp: 'الجذر التكعيبي يعادل الرفع للأس (1/3)، لذا توضع (2*B2^5) داخل قوس ثم ^(1/3).' }
+                ]
+            },
+            {
+                id: 'exam_2022',
+                year: 'العام الجامعي 2021 - 2022',
+                title: 'امتحان الفصل الدراسي الأول (نموذج 2022)',
+                professor: 'أ.د. جمال عبد الناصر خليل • أ.د. عادل البرنس • د. هيثم عميش',
+                code: 'حاسب آلي ونظم معلومات',
+                questions: [
+                    // السؤال الأول: 70 عبارة صح وخطأ (صفحة 9 و 10)
+                    { id: 1, num: 1, section: 'صح أم خطأ (1 - 70)', type: 'tf', q: 'ذاكرة القراءة فقط ROM هي ذاكرة ثابتة يمكن الكتابة عليها.', correct: false, exp: 'خطأ: ROM هي ذاكرة للقراءة فقط (Read Only Memory) ولا يمكن للمستخدم الكتابة عليها.' },
+                    { id: 2, num: 2, section: 'صح أم خطأ (1 - 70)', type: 'tf', q: 'في برنامج معالج النصوص وورد لا تستطيع إدراج ترقيم الصفحات.', correct: false, exp: 'خطأ: يمكن إدراج ترقيم الصفحات بسهولة من قائمة Insert ثم Page Number.' },
+                    { id: 3, num: 3, section: 'صح أم خطأ (1 - 70)', type: 'tf', q: 'في برنامج PowerPoint يمكن عمل ألبوم صور بالضغط على قائمة Home ثم اختيار أداة Photo Album.', correct: false, exp: 'خطأ: أداة Photo Album توجد في قائمة الإدراج (Insert) وليس Home.' },
+                    { id: 4, num: 4, section: 'صح أم خطأ (1 - 70)', type: 'tf', q: 'قائمة Home في برنامج باوربوينت تحتوي على أدوات الشرائح (Slides).', correct: true, exp: 'صحيح: تبويب Home يحتوي على مجموعة Slides لإضافة شريحة جديدة أو تغيير تخطيطها.' },
+                    { id: 5, num: 5, section: 'صح أم خطأ (1 - 70)', type: 'tf', q: 'الشبكات هي مجموعة من أجهزة الحاسب المتصلة معاً.', correct: true, exp: 'صحيح: الشبكة تربط جهازين أو أكثر لتبادل البيانات والموارد.' },
+                    { id: 6, num: 6, section: 'صح أم خطأ (1 - 70)', type: 'tf', q: 'شريط العنوان في برنامج Excel يحتوي على اسم الملف الحالي وشريط أدوات الوصول السريع.', correct: true, exp: 'صحيح: شريط العنوان (Title Bar) يعرض اسم المصنف وأزرار التحكم وشريط الوصول السريع.' },
+                    { id: 7, num: 7, section: 'صح أم خطأ (1 - 70)', type: 'tf', q: 'لإدراج دالة في برنامج Excel تضغط على Insert Function (fx) ونختار الدالة المطلوبة.', correct: true, exp: 'صحيح: الضغط على fx يفتح نافذة إدراج الدوال.' },
+                    { id: 8, num: 8, section: 'صح أم خطأ (1 - 70)', type: 'tf', q: 'لإدراج رمز معين في برنامج وورد نستخدم قائمة Insert ثم Symbol.', correct: true, exp: 'صحيح: الرموز تُدرج من تبويب Insert ثم Symbol.' },
+                    { id: 9, num: 9, section: 'صح أم خطأ (1 - 70)', type: 'tf', q: 'لإدراج صورة في ملف Excel يتم الضغط على Insert ثم Picture ثم نختار الصورة المطلوبة.', correct: true, exp: 'صحيح: إدراج الصور يتم عبر قائمة Insert -> Picture.' },
+                    { id: 10, num: 10, section: 'صح أم خطأ (1 - 70)', type: 'tf', q: 'لإدراج معادلة في برنامج Excel تضغط على Home ثم Equation ثم نختار المعادلة المطلوبة.', correct: false, exp: 'خطأ: المعادلات تُدرج من قائمة Insert وليس Home.' },
+                    { id: 11, num: 11, section: 'صح أم خطأ (1 - 70)', type: 'tf', q: 'لا يمكن إدراج رسم بياني في برنامج باوربوينت.', correct: false, exp: 'خطأ: يمكن إدراج الرسوم البيانية في PowerPoint من قائمة Insert ثم Chart.' },
+                    { id: 12, num: 12, section: 'صح أم خطأ (1 - 70)', type: 'tf', q: 'يمكن لمستخدم برنامج Excel التعامل مع العديد من الدوال ذات التطبيقات المختلفة.', correct: true, exp: 'صحيح: يوفر الإكسيل مئات الدوال الرياضية والإحصائية والمنطقية والمالية.' },
+                    { id: 13, num: 13, section: 'صح أم خطأ (1 - 70)', type: 'tf', q: 'يمكن تشغيل أكثر من برنامج في نفس الوقت مع نظام التشغيل Windows.', correct: true, exp: 'صحيح: نظام ويندوز يدعم تعدد المهام (Multitasking).' },
+                    { id: 14, num: 14, section: 'صح أم خطأ (1 - 70)', type: 'tf', q: 'لعمل شكل بياني في صورة أعمدة تضغط على Home ثم Column ثم نختار الشكل المطلوب.', correct: false, exp: 'خطأ: المخططات البيانية تُدرج من قائمة Insert وليس Home.' },
+                    { id: 15, num: 15, section: 'صح أم خطأ (1 - 70)', type: 'tf', q: 'يمكن تغيير شكل الشريحة في PowerPoint بالضغط على Home ثم Layout واختيار شكل الشريحة المطلوب.', correct: true, exp: 'صحيح: أداة Layout موجودة في قائمة Home ضمن مجموعة Slides.' },
+                    { id: 16, num: 16, section: 'صح أم خطأ (1 - 70)', type: 'tf', q: 'أدوات الإخراج تضم: الشاشة - السماعات - الراسم - الطابعة - الشاشة الرقمية.', correct: true, exp: 'صحيح: كل هذه الوحدات تقوم بإخراج المعلومات للمستخدم.' },
+                    { id: 17, num: 17, section: 'صح أم خطأ (1 - 70)', type: 'tf', q: 'البرامج هي مجموعة من التعليمات التي تم تصميمها لتعطي أوامر للحاسب كيف يؤدي مهمة معينة.', correct: true, exp: 'صحيح: هذا هو التعريف الأساسي للبرمجيات (Software).' },
+                    { id: 18, num: 18, section: 'صح أم خطأ (1 - 70)', type: 'tf', q: 'تعتبر الحاسبات ماكينات لمعالجة البيانات مهما اختلف الحجم ومهما اختلفت الإمكانيات.', correct: true, exp: 'صحيح: الوظيفة الجوهرية لأي حاسب هي استقبال البيانات ومعالجتها.' },
+                    { id: 19, num: 19, section: 'صح أم خطأ (1 - 70)', type: 'tf', q: 'في ورقة إكسيل يمكن إيجاد مجموع الأرقام من قائمة Home والضغط على AutoSum ثم اختيار الأمر Sum.', correct: true, exp: 'صحيح: أداة الجمع التلقائي AutoSum موجودة في تبويب Home.' },
+                    { id: 20, num: 20, section: 'صح أم خطأ (1 - 70)', type: 'tf', q: 'معالج النصوص – الجداول الحسابية – قواعد البيانات – نظام التشغيل هي من برامج التطبيقات في الحاسب الآلي.', correct: false, exp: 'خطأ: نظام التشغيل (Operating System) ليس برنامجاً تطبيقياً بل هو برمجيات نظام.' },
+                    { id: 21, num: 21, section: 'صح أم خطأ (1 - 70)', type: 'tf', q: 'المعلومات عبارة عن مجموعة من البيانات غير المرتبة ومعدة للاستخدام في غرض معين وفي وقت محدد.', correct: false, exp: 'خطأ: المعلومات هي بيانات تم تنظيمها ومعالجتها لتصبح ذات معنى، أما البيانات فهي غير المرتبة.' },
+                    { id: 22, num: 22, section: 'صح أم خطأ (1 - 70)', type: 'tf', q: 'المكونات المادية تشمل: أدوات الإدخال - أدوات الإخراج - وسائط التخزين - وحدة المعالجة - اللوحة الأم.', correct: true, exp: 'صحيح: المكونات المادية (Hardware) تشمل كل الأجزاء الملموسة في الحاسب.' },
+                    { id: 23, num: 23, section: 'صح أم خطأ (1 - 70)', type: 'tf', q: 'تقاس سرعة المعالج بوحدة الميجابايت.', correct: false, exp: 'خطأ: تقاس سرعة المعالج بوحدة الهيرتز (Hz) ومضاعفاتها مثل الجيجاهيرتز (GHz).' },
+                    { id: 24, num: 24, section: 'صح أم خطأ (1 - 70)', type: 'tf', q: 'من أنواع الحاسب الآلي: الحاسب الشخصي - الحاسب المحمول - حاسب الكف - الشبكات.', correct: true, exp: 'صحيح: هذه من تصنيفات الحواسيب الواردة في المقرر.' },
+                    { id: 25, num: 25, section: 'صح أم خطأ (1 - 70)', type: 'tf', q: 'الجيجابايت (GB) تساوي 1024 كيلوبايت (KB).', correct: false, exp: 'خطأ: الجيجابايت تساوي 1024 ميجابايت (MB)، بينما الميجابايت هي التي تساوي 1024 كيلوبايت.' },
+                    { id: 26, num: 26, section: 'صح أم خطأ (1 - 70)', type: 'tf', q: 'في برنامج وورد يمكن اختيار اتجاه الصفحة من قائمة Home.', correct: false, exp: 'خطأ: اتجاه الصفحة (Orientation) يُحدد من قائمة Page Layout.' },
+                    { id: 27, num: 27, section: 'صح أم خطأ (1 - 70)', type: 'tf', q: 'الذاكرة العشوائية RAM لا تفقد بياناتها مع إغلاق جهاز الكمبيوتر.', correct: false, exp: 'خطأ: ذاكرة RAM متطايرة وتفقد بياناتها بمجرد إغلاق الجهاز.' },
+                    { id: 28, num: 28, section: 'صح أم خطأ (1 - 70)', type: 'tf', q: 'من قائمة إدراج (Insert) في باوربوينت يمكن إدراج ملفات صوت أو ملفات فيديو.', correct: true, exp: 'صحيح: الوسائط المتعددة تُدرج من قائمة Insert.' },
+                    { id: 29, num: 29, section: 'صح أم خطأ (1 - 70)', type: 'tf', q: 'البحث عن كلمة في مستند وورد يتم باستخدام الأمر Find (وليس Replace فقط).', correct: false, exp: 'خطأ: الأمر Find مخصص للبحث، أما Replace فمخصص للاستبدال.' },
+                    { id: 30, num: 30, section: 'صح أم خطأ (1 - 70)', type: 'tf', q: 'يستخدم برنامج وورد في كتابة النصوص وإدراج الجداول والصور.', correct: true, exp: 'صحيح: Word هو برنامج معالجة النصوص والمستندات.' },
+                    { id: 31, num: 31, section: 'صح أم خطأ (1 - 70)', type: 'tf', q: 'القرص الصلب من وحدات إدخال وإخراج البيانات (أو التخزين).', correct: true, exp: 'صحيح: القرص الصلب يقرأ ويكتب البيانات فيُصنف ضمن وسائط التخزين ووحدات الإدخال/الإخراج.' },
+                    { id: 32, num: 32, section: 'صح أم خطأ (1 - 70)', type: 'tf', q: 'في برنامج وورد يمكن تقسيم الصفحة إلى أعمدة باستخدام Columns من قائمة Page Layout.', correct: true, exp: 'صحيح: أداة Columns تقع في تبويب Page Layout.' },
+                    { id: 33, num: 33, section: 'صح أم خطأ (1 - 70)', type: 'tf', q: 'لحذف صف أو عمود من جدول في برنامج وورد يمكن الضغط على أداة Delete من قائمة Layout الخاصة بالجدول.', correct: true, exp: 'صحيح: عند تحديد الجدول يظهر تبويب Layout ومنه أداة Delete لحذف الصفوف أو الأعمدة.' },
+                    { id: 34, num: 34, section: 'صح أم خطأ (1 - 70)', type: 'tf', q: 'يمكن إضافة صف أو عمود في ورقة إكسيل بالضغط على أداة Insert من قائمة Page Layout.', correct: false, exp: 'خطأ: إضافة صف أو عمود يتم من أداة Insert الموجودة في قائمة Home.' },
+                    { id: 35, num: 35, section: 'صح أم خطأ (1 - 70)', type: 'tf', q: 'يمكن حذف كلمة أو جملة أو باراجراف في ملف وورد بالضغط على أداة Cut من قائمة Home.', correct: true, exp: 'صحيح: أداة القص Cut تزيل النص المحدد من مكانه.' },
+                    { id: 36, num: 36, section: 'صح أم خطأ (1 - 70)', type: 'tf', q: 'يمكن إدراج رسم بياني في برنامج باوربوينت بالضغط على Home ثم Chart.', correct: false, exp: 'خطأ: الرسم البياني يُدرج من قائمة Insert ثم Chart.' },
+                    { id: 37, num: 37, section: 'صح أم خطأ (1 - 70)', type: 'tf', q: 'في برنامج وورد يمكن ضبط أبعاد الصفحة بالضغط على Page Layout واختيار أبعاد الصفحة Size.', correct: true, exp: 'صحيح: مقاس الورقة Size يوجد في قائمة Page Layout.' },
+                    { id: 38, num: 38, section: 'صح أم خطأ (1 - 70)', type: 'tf', q: 'في برنامج وورد يمكن تغيير حجم الخط من قائمة Insert ثم الضغط على Font Size.', correct: false, exp: 'خطأ: تنسيق الخط وحجمه يوجد في قائمة Home.' },
+                    { id: 39, num: 39, section: 'صح أم خطأ (1 - 70)', type: 'tf', q: 'في برنامج إكسيل يمكن اختيار اتجاه الصفحة من قائمة Page Layout ثم اختيار Orientation.', correct: true, exp: 'صحيح: اتجاه الصفحة Orientation يقع في قائمة Page Layout.' },
+                    { id: 40, num: 40, section: 'صح أم خطأ (1 - 70)', type: 'tf', q: 'الذاكرة العشوائية (RAM) هي الذاكرة العاملة ويمكن تغييرها والكتابة عليها.', correct: true, exp: 'صحيح: RAM هي ذاكرة القراءة والكتابة العاملة أثناء تشغيل البرامج.' },
+                    { id: 41, num: 41, section: 'صح أم خطأ (1 - 70)', type: 'tf', q: 'في برنامج وورد يمكن اختيار شكل معين من قائمة Home ثم الضغط على Shapes.', correct: false, exp: 'خطأ: الأشكال Shapes تُدرج من قائمة Insert.' },
+                    { id: 42, num: 42, section: 'صح أم خطأ (1 - 70)', type: 'tf', q: 'يعتبر برنامج الجداول البيانية من نظم التشغيل.', correct: false, exp: 'خطأ: برنامج الجداول الإلكترونية (Excel) هو من البرامج التطبيقية.' },
+                    { id: 43, num: 43, section: 'صح أم خطأ (1 - 70)', type: 'tf', q: 'المراحل التي تمر بها البيانات حتى تتحول إلى معلومات هي: استقبال البيانات – معالجة البيانات – إخراج المعلومات.', correct: true, exp: 'صحيح: هذا هو المخطط الأساسي لدورة معالجة البيانات.' },
+                    { id: 44, num: 44, section: 'صح أم خطأ (1 - 70)', type: 'tf', q: 'يمكن اختيار تخطيط الشريحة في باوربوينت من قائمة Insert.', correct: false, exp: 'خطأ: تخطيط الشريحة (Layout) يتم اختياره من قائمة Home.' },
+                    { id: 45, num: 45, section: 'صح أم خطأ (1 - 70)', type: 'tf', q: 'يمكن إدراج رأس الصفحة بالضغط على قائمة Home ثم اختيار أمر Header.', correct: false, exp: 'خطأ: رأس الصفحة Header يُدرج من قائمة Insert.' },
+                    { id: 46, num: 46, section: 'صح أم خطأ (1 - 70)', type: 'tf', q: 'يمكن إدراج ملف فيديو في برنامج باوربوينت بالضغط على قائمة Insert ثم Video.', correct: true, exp: 'صحيح: الفيديو يُدرج من تبويب Insert.' },
+                    { id: 47, num: 47, section: 'صح أم خطأ (1 - 70)', type: 'tf', q: 'برامج التشغيل وبرامج التطبيقات تقوم بنفس العمل.', correct: false, exp: 'خطأ: برامج التشغيل تدير جهاز الحاسب وموارده، بينما البرامج التطبيقية تؤدي مهام محددة للمستخدم.' },
+                    { id: 48, num: 48, section: 'صح أم خطأ (1 - 70)', type: 'tf', q: 'في برنامج إكسيل لا يمكن التحكم في حجم الخلايا.', correct: false, exp: 'خطأ: يمكن تغيير عرض العمود وارتفاع الصف بسهولة.' },
+                    { id: 49, num: 49, section: 'صح أم خطأ (1 - 70)', type: 'tf', q: 'يعتبر الماسح الضوئي (Scanner) من وحدات إدخال البيانات إلى الحاسوب.', correct: true, exp: 'صحيح: الماسح الضوئي يحول المستندات الورقية إلى صور رقمية داخل الحاسب.' },
+                    { id: 50, num: 50, section: 'صح أم خطأ (1 - 70)', type: 'tf', q: 'يمكن حذف صف أو عمود في ورقة إكسيل باختيار أداة Delete من قائمة Home.', correct: true, exp: 'صحيح: أداة Delete لحذف الخلايا والصفوف والأعمدة توجد في تبويب Home.' },
+                    { id: 51, num: 51, section: 'صح أم خطأ (1 - 70)', type: 'tf', q: 'في برنامج إكسيل يمكن التحكم في عرض الأعمدة وارتفاع الصفوف.', correct: true, exp: 'صحيح: يمكن التحكم الكامل في أبعاد الخلايا.' },
+                    { id: 52, num: 52, section: 'صح أم خطأ (1 - 70)', type: 'tf', q: 'شريط العنوان يحتوي على اسم الملف الحالي وقائمة الإدراج Insert.', correct: false, exp: 'خطأ: قائمة Insert توجد في شريط القوائم/التبويبات (Ribbon) وليس شريط العنوان.' },
+                    { id: 53, num: 53, section: 'صح أم خطأ (1 - 70)', type: 'tf', q: 'يمكن اعتبار المعلومات المخزنة على الأسطوانة CD-ROM هي تخزين دائم لا يمكن إزالته.', correct: true, exp: 'صحيح: الأسطوانة المدمجة للقراءة فقط (CD-ROM) تُكتب مرة واحدة ولا تُمسح.' },
+                    { id: 54, num: 54, section: 'صح أم خطأ (1 - 70)', type: 'tf', q: 'يمكن اعتبار المودم (Modem) من أجهزة الإدخال فقط.', correct: false, exp: 'خطأ: المودم جهاز إدخال وإخراج معاً لأنه يرسل ويستقبل البيانات.' },
+                    { id: 55, num: 55, section: 'صح أم خطأ (1 - 70)', type: 'tf', q: 'يوجد فرق في استخدام الأمر Save والأمر Save As.', correct: true, exp: 'صحيح: Save يحفظ التعديلات على نفس الملف، وSave As ينشئ نسخة جديدة.' },
+                    { id: 56, num: 56, section: 'صح أم خطأ (1 - 70)', type: 'tf', q: 'عند إغلاق الكمبيوتر يتم تفريغ الذاكرة العشوائية RAM.', correct: true, exp: 'صحيح: RAM ذاكرة متطايرة تُفرغ تماماً عند إغلاق الجهاز.' },
+                    { id: 57, num: 57, section: 'صح أم خطأ (1 - 70)', type: 'tf', q: 'الأمر Copy والأمر Cut يقومان بنفس الوظيفة.', correct: false, exp: 'خطأ: Copy ينسخ مع بقاء الأصل، بينما Cut ينقل المحدد ويحذفه من مكانه الأصلي.' },
+                    { id: 58, num: 58, section: 'صح أم خطأ (1 - 70)', type: 'tf', q: 'يمكن حساب متوسط مجموعة من القيم في برنامج إكسيل باختيار قائمة Home ثم الضغط على أيقونة AutoSum ثم الضغط على Average.', correct: true, exp: 'صحيح: قائمة AutoSum المنسدلة تحتوي على Sum و Average و Count و Max و Min.' },
+                    { id: 59, num: 59, section: 'صح أم خطأ (1 - 70)', type: 'tf', q: 'يحتوي شريط التبويبات الرئيسي على القوائم التالية: File, Home, Insert, View, Review.', correct: true, exp: 'صحيح: هذه من التبويبات الأساسية في برامج الأوفيس.' },
+                    { id: 60, num: 60, section: 'صح أم خطأ (1 - 70)', type: 'tf', q: 'أي قائمة في شريط القوائم تحتوي على مجموعة من الأدوات لتنفيذ مهمة معينة.', correct: true, exp: 'صحيح: كل تبويب مقسم إلى مجموعات أدوات متخصصة.' },
+                    { id: 61, num: 61, section: 'صح أم خطأ (1 - 70)', type: 'tf', q: 'يمكن تشغيل أكثر من برنامج وأكثر من مستخدم في نظام التشغيل ويندوز.', correct: true, exp: 'صحيح: ويندوز نظام متعدد المهام ومتعدد المستخدمين.' },
+                    { id: 62, num: 62, section: 'صح أم خطأ (1 - 70)', type: 'tf', q: 'سعة التخزين للقرص المدمج (CD) أكبر من سعة تخزين الفلاشة (Flash Memory).', correct: false, exp: 'خطأ: سعة الـ CD حوالي 700 ميجابايت، بينما الفلاشة تصل إلى عشرات الجيجابايت.' },
+                    { id: 63, num: 63, section: 'صح أم خطأ (1 - 70)', type: 'tf', q: 'يمكن فتح أي برنامج بالضغط على Start ثم اختيار البرنامج من القائمة.', correct: true, exp: 'صحيح: قائمة ابدأ (Start) هي البوابة الرئيسية لتشغيل البرامج.' },
+                    { id: 64, num: 64, section: 'صح أم خطأ (1 - 70)', type: 'tf', q: 'عند فتح برنامج باوربوينت يحتوي الملف على شريحة افتراضية ويمكن زيادة عدد الشرائح.', correct: true, exp: 'صحيح: يمكن إضافة عدد غير محدود من الشرائح عبر New Slide.' },
+                    { id: 65, num: 65, section: 'صح أم خطأ (1 - 70)', type: 'tf', q: 'يتميز الجيل الرابع من الحاسبات باستخدام تكنولوجيا الدوائر المتكاملة (IC).', correct: false, exp: 'خطأ: الدوائر المتكاملة تميز الجيل الثالث، أما الجيل الرابع فيتميز بالمعالجات الدقيقة (Microprocessors).' },
+                    { id: 66, num: 66, section: 'صح أم خطأ (1 - 70)', type: 'tf', q: 'لعمل شكل بياني في صورة منحنى نضغط على Insert ثم Line ثم نختار الشكل المطلوب.', correct: true, exp: 'صحيح: المخطط الخطي (Line Chart) يُدرج من قائمة Insert.' },
+                    { id: 67, num: 67, section: 'صح أم خطأ (1 - 70)', type: 'tf', q: 'يمكن إدراج معادلة رياضية في برنامج إكسيل من قائمة Home ثم الضغط على أيقونة Equation.', correct: false, exp: 'خطأ: المعادلة تُدرج من قائمة Insert وليس Home.' },
+                    { id: 68, num: 68, section: 'صح أم خطأ (1 - 70)', type: 'tf', q: 'يمكن تحديد حجم الصفحة والهوامش من قائمة Page Layout.', correct: true, exp: 'صحيح: أدوات Size و Margins توجد في تبويب Page Layout.' },
+                    { id: 69, num: 69, section: 'صح أم خطأ (1 - 70)', type: 'tf', q: 'يمكن إدراج تعليقات على المستند بالضغط على قائمة Review ثم الضغط على أيقونة New Comment.', correct: true, exp: 'صحيح: التعليقات والمراجعة توجد في تبويب Review.' },
+                    { id: 70, num: 70, section: 'صح أم خطأ (1 - 70)', type: 'tf', q: 'في برنامج وورد ظهور خط أحمر متعرج أسفل الكلمة معناه أن هناك خطأ إملائياً في كتابة الكلمة.', correct: true, exp: 'صحيح: الخط الأحمر يشير لخطأ إملائي، بينما الخط الأزرق/الأخضر يشير لخطأ نحوي.' },
+
+                    // السؤال الثاني: 25 سؤال اختيار من متعدد (صفحات 11 و 12)
+                    { id: 71, num: 1, section: 'اختيار من متعدد (1 - 25)', type: 'mcq', q: 'البيانات المخزنة على الأسطوانة المدمجة (CD-ROM) تعتبر:', options: ['ذاكرة مؤقتة وللقراءة فقط', 'ذاكرة دائمة وللقراءة فقط', 'ذاكرة دائمة وللقراءة والكتابة', 'ذاكرة مؤقتة وللقراءة والكتابة'], correct: 1, exp: 'الأسطوانة المدمجة تحفظ البيانات بشكل دائم وللقراءة فقط.' },
+                    { id: 72, num: 2, section: 'اختيار من متعدد (1 - 25)', type: 'mcq', q: 'تستخدم وحدة المعالجة المركزية (CPU) في:', options: ['التخزين', 'التصفح', 'الشبكات', 'العمليات الحسابية والمنطقية والمعالجة'], correct: 3, exp: 'وظيفة المعالج هي تنفيذ العمليات الحسابية والمنطقية ومعالجة البيانات.' },
+                    { id: 73, num: 3, section: 'اختيار من متعدد (1 - 25)', type: 'mcq', q: 'الترتيب الصحيح لمقدار سعة وسيلة التخزين بدءاً من الأصغر إلى الأكبر هو:', options: ['القرص الصلب - القرص المضغوط - الأسطوانة المدمجة - القرص المرن', 'القرص الصلب - القرص المضغوط - القرص المرن - الأسطوانة المدمجة', 'القرص المرن (Floppy) - القرص المضغوط (Zip) - الأسطوانة المدمجة (CD) - القرص الصلب (Hard Disk)', 'القرص الصلب - الأسطوانة المدمجة - القرص المضغوط - القرص المرن'], correct: 2, exp: 'الأصغر هو القرص المرن (1.44 MB) ثم القرص المضغوط (Zip) ثم الأسطوانة (700 MB) وأكبرهم القرص الصلب.' },
+                    { id: 74, num: 4, section: 'اختيار من متعدد (1 - 25)', type: 'mcq', q: 'أي مما يلي يعتبر مثالاً للبرمجيات (Software):', options: ['برامج التشغيل (أنظمة التشغيل)', 'الشاشة', 'بطاقة الصوت', 'المودم'], correct: 0, exp: 'أنظمة التشغيل هي برمجيات، بينما الشاشة وبطاقة الصوت والمودم مكونات مادية.' },
+                    { id: 75, num: 5, section: 'اختيار من متعدد (1 - 25)', type: 'mcq', q: 'أي من الأجهزة التالية يعتبر جهاز إدخال وإخراج معاً:', options: ['لوحة المفاتيح', 'الفأرة', 'المودم (Modem)', 'السماعات'], correct: 2, exp: 'المودم يقوم بإرسال واستقبال البيانات فيُعد وحدة إدخال وإخراج معاً.' },
+                    { id: 76, num: 6, section: 'اختيار من متعدد (1 - 25)', type: 'mcq', q: 'أي من البرامج التالية يعتبر نظام تشغيل:', options: ['ويندوز 10 (Windows 10)', 'أوفيس 2010', 'وورد 2007', 'إكسيل 2003'], correct: 0, exp: 'Windows 10 هو نظام تشغيل، بينما البقية برامج تطبيقية.' },
+                    { id: 77, num: 7, section: 'اختيار من متعدد (1 - 25)', type: 'mcq', q: 'يحفظ نظام تشغيل الكمبيوتر بشكل دائم في:', options: ['الذاكرة العشوائية RAM', 'القرص الصلب (Hard Disk)', 'الفأرة', 'لوحة المفاتيح'], correct: 1, exp: 'يُثبت نظام التشغيل على القرص الصلب ليتم تحميله عند بدء التشغيل.' },
+                    { id: 78, num: 8, section: 'اختيار من متعدد (1 - 25)', type: 'mcq', q: 'من أجهزة الإدخال:', options: ['الفأرة (Mouse)', 'الطابعة', 'الشاشة', 'السماعات'], correct: 0, exp: 'الفأرة من وحدات الإدخال الأساسية، بينما الطابعة والشاشة والسماعات وحدات إخراج.' },
+                    { id: 79, num: 9, section: 'اختيار من متعدد (1 - 25)', type: 'mcq', q: 'أي من البرامج التالية يستخدم في إدارة الملفات والمجلدات على الحاسوب:', options: ['برامج معالجة النصوص', 'برامج التطبيقات', 'نظام التشغيل (Operating System)', 'برامج الإنترنت'], correct: 2, exp: 'نظام التشغيل هو المسؤول عن تنظيم وإدارة الملفات والمجلدات.' },
+                    { id: 80, num: 10, section: 'اختيار من متعدد (1 - 25)', type: 'mcq', q: 'أي من الأجهزة التالية يعتبر جهاز إخراج:', options: ['لوحة المفاتيح', 'السماعات / الشاشة', 'لوحة اللمس', 'الفأرة'], correct: 1, exp: 'السماعات والشاشة يقومان بإخراج الصوت والصورة للمستخدم.' },
+                    { id: 81, num: 11, section: 'اختيار من متعدد (1 - 25)', type: 'mcq', q: 'أي من الأجهزة التالية يعتبر جهاز إدخال:', options: ['الطابعة', 'الميكروفون (Microphone)', 'الشاشة', 'السماعات'], correct: 1, exp: 'الميكروفون يقوم بإدخال الصوت إلى الحاسب.' },
+                    { id: 82, num: 12, section: 'اختيار من متعدد (1 - 25)', type: 'mcq', q: 'يحتوي البايت (Byte) الواحد على:', options: ['1 بت', '2 بت', '8 بت (Bits)', '16 بت'], correct: 2, exp: 'القاعدة القياسية في الحاسب: 1 Byte = 8 Bits.' },
+                    { id: 83, num: 13, section: 'اختيار من متعدد (1 - 25)', type: 'mcq', q: 'لتغيير حجم الصورة في برامج الأوفيس:', options: ['يتم تغيير أبعاد الصورة بالضغط مع السحب لحدود الصورة', 'يتم تغيير قيم الطول والعرض من شريط التنسيق', 'كلاهما صحيح (كل ما سبق)', 'لا يمكن تغيير حجمها'], correct: 2, exp: 'يمكن تغيير حجم الصورة بالسحب من المقابض الجانبية أو بإدخال الأبعاد رقمياً.' },
+                    { id: 84, num: 14, section: 'اختيار من متعدد (1 - 25)', type: 'mcq', q: 'المصطلح CPU يشير إلى:', options: ['وسائط تخزين البيانات', 'ذاكرة الكمبيوتر', 'معالج الكمبيوتر (وحدة المعالجة المركزية)', 'برنامج التشغيل'], correct: 2, exp: 'CPU هي اختصار Central Processing Unit أي وحدة المعالجة المركزية.' },
+                    { id: 85, num: 15, section: 'اختيار من متعدد (1 - 25)', type: 'mcq', q: 'يمكن معرفة اسم الملف الحالي أو النافذة الحالية المفتوحة من خلال:', options: ['شريط الأدوات', 'شريط العنوان (Title Bar)', 'شريط الحالة', 'شريط القوائم'], correct: 1, exp: 'شريط العنوان أعلى النافذة يعرض اسم الملف المفتوح.' },
+                    { id: 86, num: 16, section: 'اختيار من متعدد (1 - 25)', type: 'mcq', q: 'للقيام بنقل (قص) مجلد من مكان إلى آخر نقوم بالضغط بالزر الأيمن للفأرة على المجلد ثم نختار أمر:', options: ['COPY', 'NEW', 'CUT', 'SAVE'], correct: 2, exp: 'الأمر Cut (قص) يستخدم لنقل الملف أو المجلد من مكانه إلى مكان جديد.' },
+                    { id: 87, num: 17, section: 'اختيار من متعدد (1 - 25)', type: 'mcq', q: 'الذاكرة التي تفقد بياناتها في حالة انقطاع التيار الكهربائي عنها هي:', options: ['RAM', 'HARD DISK', 'MOUSE', 'ROM'], correct: 0, exp: 'ذاكرة الوصول العشوائي RAM هي ذاكرة متطايرة تفقد محتواها بانقطاع الكهرباء.' },
+                    { id: 88, num: 18, section: 'اختيار من متعدد (1 - 25)', type: 'mcq', q: 'لحذف ملف أو مجلد نضغط بالزر الأيمن للفأرة على الملف أو المجلد ثم نختار أمر:', options: ['Save as', 'Copy', 'Delete', 'Close'], correct: 2, exp: 'الأمر Delete يقوم بحذف الملف ونقله إلى سلة المحذوفات.' },
+                    { id: 89, num: 19, section: 'اختيار من متعدد (1 - 25)', type: 'mcq', q: 'لفتح ملف معين نقوم بالضغط بالزر الأيمن للفأرة عليه ثم نختار أمر:', options: ['NEW', 'SAVE', 'OPEN', 'CLOSE'], correct: 2, exp: 'الأمر Open يقوم بفتح الملف أو المجلد المحدد.' },
+                    { id: 90, num: 20, section: 'اختيار من متعدد (1 - 25)', type: 'mcq', q: 'عند الرغبة في عرض البيانات على شكل رسوم بيانية ببرنامج إكسل يتم إدراج:', options: ['ارتباط', 'قصاصة فنية', 'صورة', 'تخطيط / رسم بياني (Chart)'], correct: 3, exp: 'أداة Chart تحول البيانات الرقمية في الجداول إلى رسوم بيانية.' },
+                    { id: 91, num: 21, section: 'اختيار من متعدد (1 - 25)', type: 'mcq', q: 'أي من البرامج التالية يستخدم في العمليات الحسابية:', options: ['ويندوز 10', 'وورد', 'بوربوينت', 'إكسيل (Excel)'], correct: 3, exp: 'برنامج Excel مخصص للجداول الإلكترونية والعمليات الحسابية.' },
+                    { id: 92, num: 22, section: 'اختيار من متعدد (1 - 25)', type: 'mcq', q: 'تميز الجيل الأول من الحاسبات بوجود:', options: ['الدوائر المتكاملة', 'الصمامات المفرغة (Vacuum Tubes)', 'الذكاء الاصطناعي', 'أشباه الموصلات'], correct: 1, exp: 'اعتمد الجيل الأول من الحاسبات على الصمامات المفرغة كبيرة الحجم.' },
+                    { id: 93, num: 23, section: 'اختيار من متعدد (1 - 25)', type: 'mcq', q: 'من أنواع البيانات التي يتعامل معها الكمبيوتر:', options: ['الصور', 'النصوص', 'الصوت', 'كل ما سبق'], correct: 3, exp: 'الحاسب يعالج كافة أنواع البيانات الرقمية من نصوص وصور وأصوات وفيديو.' },
+                    { id: 94, num: 24, section: 'اختيار من متعدد (1 - 25)', type: 'mcq', q: 'من أنواع أنظمة التشغيل للحاسب:', options: ['مستخدم واحد - مهمة واحدة', 'متعدد المستخدمين ومتعدد المهام', 'مستخدم واحد وعدة مهام', 'كل ما سبق'], correct: 3, exp: 'تتنوع أنظمة التشغيل حسب عدد المستخدمين والمهام وتشمل جميع الأنواع المذكورة.' },
+                    { id: 95, num: 25, section: 'اختيار من متعدد (1 - 25)', type: 'mcq', q: 'من وسائط التخزين:', options: ['القرص الصلب', 'الدي في دي (DVD)', 'الفلاشة (Flash Memory)', 'كل ما سبق'], correct: 3, exp: 'القرص الصلب والـ DVD والفلاشة جميعها وسائط لتخزين البيانات.' }
+                ]
+            }
+        ];
+
+        /* =========================================================================
+           3. إدارة الحالة والتخزين المحلي (State & LocalStorage)
+           ========================================================================= */
+        const STORAGE_KEY = 'saba_basha_cs_platform_v1';
+        let appState = {
+            studentName: '',
+            answers: {}, // { exam_id: { question_id: selectedIndex } }
+            currentExamId: null,
+            currentQuestionIdx: 0,
+            filterMode: 'all'
+        };
+
+        function loadState() {
+            try {
+                const saved = localStorage.getItem(STORAGE_KEY);
+                if (saved) {
+                    const parsed = JSON.parse(saved);
+                    appState = { ...appState, ...parsed };
+                }
+            } catch (e) {
+                console.error('Error loading saved state', e);
+            }
+        }
+
+        function saveState() {
+            try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify({
+                    studentName: appState.studentName,
+                    answers: appState.answers
+                }));
+            } catch (e) {
+                console.error('Error saving state', e);
+            }
+        }
+
+        /* =========================================================================
+           4. تهيئة التطبيق والتنقل بين الشاشات
+           ========================================================================= */
+        window.onload = function () {
+            loadState();
+            if (!appState.studentName || appState.studentName.trim() === '') {
+                openNameModal();
+            } else {
+                updateStudentUI();
+            }
+            renderDashboard();
+        };
+
+        function openNameModal() {
+            const modal = document.getElementById('name-modal');
+            const input = document.getElementById('student-name-input');
+            input.value = appState.studentName || '';
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+            setTimeout(() => input.focus(), 100);
+        }
+
+        function saveStudentName() {
+            const input = document.getElementById('student-name-input');
+            const name = input.value.trim();
+            if (!name) {
+                input.classList.add('border-coral-500');
+                return;
+            }
+            input.classList.remove('border-coral-500');
+            appState.studentName = name;
+            saveState();
+            updateStudentUI();
+            const modal = document.getElementById('name-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        // دعم الضغط على Enter في نافذة الاسم
+        document.getElementById('student-name-input').addEventListener('keypress', function (e) {
+            if (e.key === 'Enter') saveStudentName();
+        });
+
+        function updateStudentUI() {
+            document.getElementById('nav-student-name').textContent = appState.studentName;
+            document.getElementById('welcome-student-name').textContent = appState.studentName;
+            document.getElementById('student-badge').classList.remove('hidden');
+            document.getElementById('student-badge').classList.add('flex');
+        }
+
+        function goHome() {
+            appState.currentExamId = null;
+            document.getElementById('quiz-view').classList.add('hidden');
+            document.getElementById('home-btn').classList.add('hidden');
+            document.getElementById('dashboard-view').classList.remove('hidden');
+            renderDashboard();
+        }
+
+        /* =========================================================================
+           5. عرض لوحة الامتحانات الثلاثة (Dashboard)
+           ========================================================================= */
+        function renderDashboard() {
+            const grid = document.getElementById('exams-grid');
+            grid.innerHTML = '';
+            let totalQuestions = 0;
+
+            EXAMS_DATA.forEach((exam) => {
+                totalQuestions += exam.questions.length;
+                const examAnswers = appState.answers[exam.id] || {};
+                const answeredCount = Object.keys(examAnswers).length;
+                let correctCount = 0;
+
+                exam.questions.forEach(q => {
+                    if (examAnswers[q.id] !== undefined && examAnswers[q.id] === q.correct) {
+                        correctCount++;
+                    }
+                });
+
+                const percent = Math.round((answeredCount / exam.questions.length) * 100);
+                const scorePercent = answeredCount > 0 ? Math.round((correctCount / answeredCount) * 100) : 0;
+
+                const card = document.createElement('div');
+                card.className = 'bg-white rounded-3xl p-6 border border-cream-300 shadow-sm hover:shadow-md transition flex flex-col justify-between space-y-5';
+                card.innerHTML = `
+                    <div class="space-y-3">
+                        <div class="flex items-center justify-between">
+                            <span class="px-3 py-1 rounded-full bg-cream-200 text-terracotta-700 text-xs font-extrabold">${exam.year}</span>
+                            <span class="text-xs font-bold text-charcoal-700">${exam.questions.length} سؤال</span>
+                        </div>
+                        <h4 class="text-lg font-extrabold text-charcoal-900 leading-snug">${exam.title}</h4>
+                        <p class="text-xs text-charcoal-700 leading-relaxed"><strong>لجنة الممتحنين:</strong> ${exam.professor}</p>
+                    </div>
+
+                    <div class="space-y-4">
+                        <!-- شريط التقدم -->
+                        <div class="bg-cream-100 p-3.5 rounded-2xl border border-cream-200 space-y-2">
+                            <div class="flex justify-between text-xs font-bold">
+                                <span class="text-charcoal-700">تم حل: ${answeredCount} من ${exam.questions.length}</span>
+                                <span class="text-sage-600">الدقة: ${scorePercent}%</span>
+                            </div>
+                            <div class="w-full h-2.5 bg-cream-300 rounded-full overflow-hidden">
+                                <div class="h-full bg-sage-500 transition-all duration-300" style="width: ${percent}%"></div>
+                            </div>
+                        </div>
+
+                        <!-- أزرار التحكم -->
+                        <div class="flex gap-2">
+                            <button onclick="startExam('${exam.id}')" class="flex-1 py-3 px-4 rounded-xl bg-terracotta-500 hover:bg-terracotta-600 text-white font-extrabold text-sm transition shadow-sm">
+                                ${answeredCount > 0 ? 'استكمال الامتحان' : 'بدء الامتحان'}
+                            </button>
+                            ${answeredCount > 0 ? `
+                                <button onclick="resetExam('${exam.id}')" title="إعادة ضبط الإجابات" class="px-3.5 py-3 rounded-xl bg-cream-200 hover:bg-coral-100 text-charcoal-800 hover:text-coral-600 font-bold text-xs transition">
+                                    إعادة
+                                </button>
+                            ` : ''}
+                        </div>
+                    </div>
+                `;
+                grid.appendChild(card);
+            });
+
+            document.getElementById('total-bank-count').textContent = totalQuestions + ' سؤال';
+        }
+
+        function resetExam(examId) {
+            delete appState.answers[examId];
+            saveState();
+            renderDashboard();
+        }
+
+        /* =========================================================================
+           6. منطق الاختبار والتصحيح الفوري
+           ========================================================================= */
+        function getCurrentExam() {
+            return EXAMS_DATA.find(e => e.id === appState.currentExamId);
+        }
+
+        function getFilteredQuestions() {
+            const exam = getCurrentExam();
+            const examAnswers = appState.answers[exam.id] || {};
+            if (appState.filterMode === 'unanswered') {
+                return exam.questions.filter(q => examAnswers[q.id] === undefined);
+            }
+            if (appState.filterMode === 'wrong') {
+                return exam.questions.filter(q => examAnswers[q.id] !== undefined && examAnswers[q.id] !== q.correct);
+            }
+            return exam.questions;
+        }
+
+        function startExam(examId, filter = 'all') {
+            appState.currentExamId = examId;
+            appState.filterMode = filter;
+            document.getElementById('question-filter').value = filter;
+
+            const exam = getCurrentExam();
+            const examAnswers = appState.answers[exam.id] || {};
+
+            // الانتقال تلقائياً لأول سؤال غير محلول عند الاستكمال
+            const filtered = getFilteredQuestions();
+            let firstUnanswered = 0;
+            if (filter === 'all') {
+                const idx = filtered.findIndex(q => examAnswers[q.id] === undefined);
+                firstUnanswered = idx !== -1 ? idx : 0;
+            }
+            appState.currentQuestionIdx = firstUnanswered;
+
+            document.getElementById('dashboard-view').classList.add('hidden');
+            document.getElementById('quiz-view').classList.remove('hidden');
+            document.getElementById('home-btn').classList.remove('hidden');
+
+            document.getElementById('quiz-exam-year').textContent = exam.year;
+            document.getElementById('quiz-exam-title').textContent = exam.title;
+
+            renderQuizView();
+        }
+
+        function applyFilter() {
+            appState.filterMode = document.getElementById('question-filter').value;
+            appState.currentQuestionIdx = 0;
+            renderQuizView();
+        }
+
+        function renderQuizView() {
+            const exam = getCurrentExam();
+            const examAnswers = appState.answers[exam.id] || {};
+            const filteredQuestions = getFilteredQuestions();
+
+            // تحديث الإحصائيات وشريط التقدم
+            const totalCount = exam.questions.length;
+            const answeredCount = Object.keys(examAnswers).length;
+            let correctCount = 0;
+            let wrongCount = 0;
+
+            exam.questions.forEach(q => {
+                if (examAnswers[q.id] !== undefined) {
+                    if (examAnswers[q.id] === q.correct) correctCount++;
+                    else wrongCount++;
+                }
+            });
+
+            document.getElementById('progress-text').textContent = `${answeredCount} / ${totalCount}`;
+            document.getElementById('live-correct').textContent = correctCount;
+            document.getElementById('live-wrong').textContent = wrongCount;
+            document.getElementById('progress-bar').style.width = `${Math.round((answeredCount / totalCount) * 100)}%`;
+
+            // بناء خريطة الأسئلة
+            renderNavigator(filteredQuestions, examAnswers);
+
+            // التحقق من وجود أسئلة في الفلتر الحالي
+            if (filteredQuestions.length === 0) {
+                document.getElementById('q-number-badge').textContent = 'تنبيه';
+                document.getElementById('q-section-badge').textContent = 'لا توجد أسئلة مطابقة للتصفية';
+                document.getElementById('diagram-container').classList.add('hidden');
+                document.getElementById('q-formula-box').classList.add('hidden');
+                document.getElementById('q-text').textContent = 'رائع! لا توجد أسئلة في هذا التصنيف حالياً. يمكنك العودة إلى عرض "جميع الأسئلة" من القائمة بالأعلى.';
+                document.getElementById('options-container').innerHTML = '';
+                document.getElementById('explanation-box').classList.add('hidden');
+                return;
+            }
+
+            if (appState.currentQuestionIdx >= filteredQuestions.length) {
+                appState.currentQuestionIdx = 0;
+            }
+
+            const question = filteredQuestions[appState.currentQuestionIdx];
+            const userAnswer = examAnswers[question.id];
+            const isAnswered = userAnswer !== undefined;
+
+            // تحديث بيانات السؤال
+            document.getElementById('q-number-badge').textContent = `سؤال رقم (${question.num})`;
+            document.getElementById('q-section-badge').textContent = question.section;
+            document.getElementById('q-text').textContent = question.q;
+
+            // عرض الشكل التوضيحي إن وجد
+            const diagramBox = document.getElementById('diagram-container');
+            if (question.diagram && DIAGRAMS[question.diagram]) {
+                diagramBox.innerHTML = `
+                    <div class="text-xs font-bold text-terracotta-700 mb-2 flex items-center gap-1.5">
+                        <span>🔍 شكل توضيحي لبرنامج الأوفيس (تتبع أرقام الأسهم):</span>
+                    </div>
+                    ${DIAGRAMS[question.diagram]}
+                `;
+                diagramBox.classList.remove('hidden');
+            } else {
+                diagramBox.classList.add('hidden');
+            }
+
+            // عرض المعادلة الرياضية/البرمجية إن وجدت
+            const formulaBox = document.getElementById('q-formula-box');
+            if (question.formula) {
+                formulaBox.textContent = question.formula;
+                formulaBox.classList.remove('hidden');
+            } else {
+                formulaBox.classList.add('hidden');
+            }
+
+            // تجهيز الخيارات
+            const optionsList = question.type === 'tf' ? ['✔ عبارة صحيحة (True)', '✖ عبارة خاطئة (False)'] : question.options;
+            const optionsContainer = document.getElementById('options-container');
+            optionsContainer.innerHTML = '';
+
+            optionsList.forEach((optText, idx) => {
+                // تحويل index في حالة الصح والخطأ: 0 -> true, 1 -> false
+                const optionValue = question.type === 'tf' ? (idx === 0) : idx;
+                const btn = document.createElement('button');
+
+                let btnStyle = 'bg-cream-50 hover:bg-cream-200 border-cream-300 text-charcoal-900';
+                let iconBadge = `<span class="w-7 h-7 rounded-lg bg-white border border-cream-300 flex items-center justify-center text-xs font-extrabold text-charcoal-700 shrink-0">${question.type === 'tf' ? (idx === 0 ? '✓' : '✕') : ['أ', 'ب', 'ج', 'د'][idx]}</span>`;
+
+                if (isAnswered) {
+                    btn.disabled = true;
+                    if (optionValue === question.correct) {
+                        btnStyle = 'bg-sage-100 border-sage-500 text-sage-600 font-extrabold ring-2 ring-sage-500/30';
+                        iconBadge = `<span class="w-7 h-7 rounded-lg bg-sage-500 text-white flex items-center justify-center text-xs font-extrabold shrink-0">✓</span>`;
+                    } else if (optionValue === userAnswer && userAnswer !== question.correct) {
+                        btnStyle = 'bg-coral-100 border-coral-500 text-coral-600 font-extrabold';
+                        iconBadge = `<span class="w-7 h-7 rounded-lg bg-coral-500 text-white flex items-center justify-center text-xs font-extrabold shrink-0">✕</span>`;
+                    } else {
+                        btnStyle = 'bg-cream-50/60 border-cream-200 text-charcoal-700 opacity-60';
+                    }
+                }
+
+                btn.className = `w-full text-right p-4 rounded-2xl border-2 transition flex items-center gap-3.5 text-sm sm:text-base font-bold ${btnStyle}`;
+                btn.innerHTML = `${iconBadge}<span class="flex-1" dir="auto">${optText}</span>`;
+                if (!isAnswered) {
+                    btn.onclick = () => selectAnswer(question.id, optionValue);
+                }
+                optionsContainer.appendChild(btn);
+            });
+
+            // عرض صندوق الدليل والشرح الفوري عند الإجابة
+            const expBox = document.getElementById('explanation-box');
+            const expHeader = document.getElementById('explanation-header');
+            const expText = document.getElementById('explanation-text');
+            const statusTag = document.getElementById('q-status-tag');
+
+            if (isAnswered) {
+                const isCorrect = userAnswer === question.correct;
+                expBox.classList.remove('hidden', 'bg-sage-100', 'border-sage-500', 'bg-coral-100', 'border-coral-500');
+                statusTag.classList.remove('hidden', 'bg-sage-100', 'text-sage-600', 'bg-coral-100', 'text-coral-600');
+
+                if (isCorrect) {
+                    expBox.classList.add('bg-sage-100', 'border-sage-500');
+                    expHeader.innerHTML = `<span class="text-sage-600">🎉 إجابة صحيحة وممتازة!</span>`;
+                    statusTag.textContent = 'إجابة صحيحة ✓';
+                    statusTag.classList.add('bg-sage-100', 'text-sage-600');
+                } else {
+                    expBox.classList.add('bg-coral-100', 'border-coral-500');
+                    expHeader.innerHTML = `<span class="text-coral-600">💡 إجابة غير صحيحة — راجع الدليل بالأسفل:</span>`;
+                    statusTag.textContent = 'إجابة خاطئة ✕';
+                    statusTag.classList.add('bg-coral-100', 'text-coral-600');
+                }
+                expText.textContent = question.exp;
+            } else {
+                expBox.classList.add('hidden');
+                statusTag.classList.add('hidden');
+            }
+
+            // تحديث حالة أزرار السابق والتالي
+            document.getElementById('prev-btn').disabled = appState.currentQuestionIdx === 0;
+            const nextBtn = document.getElementById('next-btn');
+            if (appState.currentQuestionIdx === filteredQuestions.length - 1) {
+                nextBtn.innerHTML = `<span>إنهاء وعرض الشهادة</span><span>🎓</span>`;
+                nextBtn.onclick = showCertificate;
+            } else {
+                nextBtn.innerHTML = `<span>التالي</span><span>←</span>`;
+                nextBtn.onclick = nextQuestion;
+            }
+        }
+
+        function selectAnswer(questionId, selectedValue) {
+            if (!appState.answers[appState.currentExamId]) {
+                appState.answers[appState.currentExamId] = {};
+            }
+            appState.answers[appState.currentExamId][questionId] = selectedValue;
+            saveState();
+            renderQuizView();
+        }
+
+        function prevQuestion() {
+            if (appState.currentQuestionIdx > 0) {
+                appState.currentQuestionIdx--;
+                renderQuizView();
+            }
+        }
+
+        function nextQuestion() {
+            const filtered = getFilteredQuestions();
+            if (appState.currentQuestionIdx < filtered.length - 1) {
+                appState.currentQuestionIdx++;
+                renderQuizView();
+            }
+        }
+
+        function renderNavigator(filteredQuestions, examAnswers) {
+            const nav = document.getElementById('question-navigator');
+            nav.innerHTML = '';
+            filteredQuestions.forEach((q, idx) => {
+                const ans = examAnswers[q.id];
+                let style = 'bg-cream-200 text-charcoal-800 hover:bg-cream-300';
+                if (ans !== undefined) {
+                    style = ans === q.correct ? 'bg-sage-500 text-white' : 'bg-coral-500 text-white';
+                }
+                if (idx === appState.currentQuestionIdx) {
+                    style += ' ring-2 ring-terracotta-600 ring-offset-2 font-extrabold';
+                }
+                const btn = document.createElement('button');
+                btn.className = `h-9 rounded-xl text-xs font-bold transition flex items-center justify-center ${style}`;
+                btn.textContent = q.num;
+                btn.onclick = () => {
+                    appState.currentQuestionIdx = idx;
+                    renderQuizView();
+                };
+                nav.appendChild(btn);
+            });
+        }
+
+        /* =========================================================================
+           7. نافذة الشهادة والنتيجة النهائية (Certificate)
+           ========================================================================= */
+        function showCertificate() {
+            const exam = getCurrentExam();
+            const examAnswers = appState.answers[exam.id] || {};
+            const total = exam.questions.length;
+            let correct = 0;
+
+            exam.questions.forEach(q => {
+                if (examAnswers[q.id] === q.correct) correct++;
+            });
+
+            const percent = Math.round((correct / total) * 100);
+            let grade = 'يحتاج لمراجعة';
+            if (percent >= 90) grade = 'ممتاز (A+)';
+            else if (percent >= 80) grade = 'جيد جداً (B+)';
+            else if (percent >= 65) grade = 'جيد (C+)';
+            else if (percent >= 50) grade = 'مقبول (D)';
+
+            document.getElementById('cert-student-name').textContent = appState.studentName || 'طالب كلية الزراعة';
+            document.getElementById('cert-exam-title').textContent = `${exam.title} (${exam.year})`;
+            document.getElementById('cert-score').textContent = `${correct} / ${total}`;
+            document.getElementById('cert-percent').textContent = `${percent}%`;
+            document.getElementById('cert-grade').textContent = grade;
+
+            const modal = document.getElementById('certificate-modal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function closeCertificate() {
+            const modal = document.getElementById('certificate-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        function reviewWrongFromCert() {
+            closeCertificate();
+            document.getElementById('question-filter').value = 'wrong';
+            applyFilter();
+        }
+    </script>
+</body>
+</html>
